@@ -20,8 +20,8 @@ def _note(d: dict) -> str:
     """Localized note: choose the matching language-specific note, then fall back."""
     if current_language() == "en" and d.get("notes_en"):
         return d["notes_en"]
-    if current_language() == "zh" and d.get("notes_zh"):
-        return d["notes_zh"]
+    if current_language() == "zh":
+        return d.get("notes_zh") or d.get("notes_en", "")
     return d.get("notes_ko", "")
 
 
@@ -130,7 +130,8 @@ class RefDbPanel(QWidget):
         rec_row = QHBoxLayout()
         self.recipe_combo = QComboBox()
         for r in refdb.load_recipes():
-            self.recipe_combo.addItem(r["name"], r)
+            name = r.get("name_zh") if current_language() == "zh" else None
+            self.recipe_combo.addItem(name or r["name"], r)
         self.recipe_combo.currentIndexChanged.connect(self._recipe_info)
         rec_row.addWidget(self.recipe_combo, stretch=1)
         self.btn_recipe = QPushButton(t("Insert recipe", "Recipe 삽입", "插入配方"))
@@ -226,7 +227,7 @@ class RefDbPanel(QWidget):
     def _selection_changed(self) -> None:
         states = self._selected_states()
         if states:
-            self.ref_label.setText("출처: " + refdb.reference_text(states[0]["ref"]))
+            self.ref_label.setText(t("Source: ", "출처: ", "来源：") + refdb.reference_text(states[0]["ref"]))
 
     # ---------- user DB editing ----------
 
@@ -237,25 +238,31 @@ class RefDbPanel(QWidget):
         if not new:
             sel = self._selected_states()
             if not sel:
-                self.ref_label.setText("수정할 상태를 먼저 선택하세요.")
+                self.ref_label.setText(t("Select a state to edit first.", "수정할 상태를 먼저 선택하세요.", "请先选择要编辑的化学态。"))
                 return
             state = sel[0]
         dlg = StateEditorDialog(element=el, orbital=orb, state=state, parent=self)
         if dlg.exec() == StateEditorDialog.DialogCode.Accepted and dlg.saved_key:
             self._rebuild_elements(select=dlg.saved_key)
             self._fill_states()
-            self.ref_label.setText("저장됨 — ★ 표시된 항목이 내 레퍼런스입니다.")
+            self.ref_label.setText(t("Saved — your reference is marked ★.",
+                                     "저장됨 — ★ 표시된 항목이 내 레퍼런스입니다.",
+                                     "已保存 — 您的参考值以 ★ 标记。"))
 
     def _delete_state(self) -> None:
         sel = self._selected_states()
         if not sel or not sel[0].get("user"):
-            self.ref_label.setText("★(사용자) 항목을 선택해야 삭제할 수 있습니다 — 내장 항목은 삭제 불가.")
+            self.ref_label.setText(t("Select a ★ user entry to delete; built-in entries cannot be deleted.",
+                                     "★(사용자) 항목을 선택해야 삭제할 수 있습니다 — 내장 항목은 삭제 불가.",
+                                     "请选择带 ★ 的用户条目进行删除；内置条目不可删除。"))
             return
         el, orb, _ = self.current_orbital()
         if refdb.delete_user_state(el, orb, sel[0]["state"]):
             self._rebuild_elements(select=(el, orb))
             self._fill_states()
-            self.ref_label.setText("삭제됨 — 같은 이름의 내장 항목이 있으면 복원됐습니다.")
+            self.ref_label.setText(t("Deleted — a built-in entry with the same name was restored, if present.",
+                                     "삭제됨 — 같은 이름의 내장 항목이 있으면 복원됐습니다.",
+                                     "已删除 — 如存在同名内置条目，现已恢复。"))
 
     # ---------- actions ----------
 
@@ -284,7 +291,9 @@ class RefDbPanel(QWidget):
             return
         el, orb, info = self.current_orbital()
         if not info.get("spin_orbit_splitting_eV"):
-            self.ref_label.setText("이 오비탈(s)은 doublet이 없습니다 — '피크 삽입'을 사용하세요.")
+            self.ref_label.setText(t("This s orbital has no doublet; use 'Insert peak'.",
+                                     "이 오비탈(s)은 doublet이 없습니다 — '피크 삽입'을 사용하세요.",
+                                     "此 s 轨道不存在双峰，请使用“插入峰”。"))
             return
         peaks: list[Peak] = []
         offset = self.index_offset_provider()

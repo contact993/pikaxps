@@ -1,8 +1,6 @@
 """Context-sensitive help panel rendering the explanation markdown.
 
-Explanations exist in Korean (explanations/*.md) and English (explanations/en/*.md);
-the active UI language picks which to show, falling back to Korean if an English
-file is missing.
+Explanations are available in Korean, English, and Simplified Chinese.
 """
 from __future__ import annotations
 
@@ -16,10 +14,11 @@ _DIR = Path(__file__).parent.parent / "refdb" / "explanations"
 
 
 def _resolve(fname: str) -> Path:
-    if current_language() == "en":
-        en = _DIR / "en" / fname
-        if en.exists():
-            return en
+    lang = current_language()
+    if lang in {"en", "zh"}:
+        translated = _DIR / lang / fname
+        if translated.exists():
+            return translated
     return _DIR / fname
 
 

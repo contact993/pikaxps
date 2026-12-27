@@ -108,7 +108,10 @@ class ImportWizard(QDialog):
             self.skip_spin = QSpinBox()
             self.skip_spin.setRange(0, 999)
             self.skip_spin.setValue(self.sniffed.skip_rows)
-            self.skip_spin.setToolTip("이 줄부터 숫자 데이터로 해석합니다. 아래 원본 미리보기에서 줄을 클릭해도 됩니다.")
+            self.skip_spin.setToolTip(t(
+                "Interpret data as numeric starting at this row. You can also click a row in the preview.",
+                "이 줄부터 숫자 데이터로 해석합니다. 아래 원본 미리보기에서 줄을 클릭해도 됩니다.",
+                "从此行开始按数值数据解析。也可以在下方预览中点击对应行。"))
             self.skip_spin.valueChanged.connect(self._reparse)
             pl.addWidget(self.skip_spin)
             pl.addStretch(1)
@@ -120,9 +123,13 @@ class ImportWizard(QDialog):
             self.paste_edit.setFont(QFont("Menlo", 11))
             self.paste_edit.setMinimumHeight(130)
             self.paste_edit.setMaximumHeight(180)
-            self.paste_edit.setPlaceholderText(
+            self.paste_edit.setPlaceholderText(t(
+                "Paste here (Ctrl+V) — copy the BE and intensity columns from Excel/Origin.\n"
+                "Header rows are skipped automatically.",
                 "여기에 붙여넣으세요 (⌘V) — 엑셀/오리진에서 BE·강도 두 열을 복사하면 됩니다.\n"
-                "헤더 행이 섞여 있어도 자동으로 건너뜁니다.")
+                "헤더 행이 섞여 있어도 자동으로 건너뜁니다.",
+                "在此粘贴（Ctrl+V）— 从 Excel/Origin 复制 BE 和强度两列即可。\n"
+                "程序会自动跳过表头行。"))
             if self.sniffed.text:
                 self.paste_edit.setPlainText(self.sniffed.text)
             self._paste_timer = QTimer(self)
@@ -160,7 +167,10 @@ class ImportWizard(QDialog):
         self.y_combo = QComboBox()
         ml.addWidget(self.y_combo)
         self.ke_check = QCheckBox(t("X is Kinetic Energy (convert to BE)", "X는 Kinetic Energy (BE로 변환)", "X 是动能（转换为 BE）"))
-        self.ke_check.setToolTip("BE = hν − KE 로 변환합니다 (일함수 무시, 통상 관례)")
+        self.ke_check.setToolTip(t(
+            "Convert to BE = hν − KE (work function ignored, as is customary)",
+            "BE = hν − KE 로 변환합니다 (일함수 무시, 통상 관례)",
+            "按 BE = hν − KE 转换（按惯例忽略功函数）"))
         ml.addWidget(self.ke_check)
         self.hv_combo = QComboBox()
         self.hv_combo.addItem("Al Kα 1486.6 eV", importer.AL_KALPHA)
@@ -185,7 +195,10 @@ class ImportWizard(QDialog):
         name_row = QHBoxLayout()
         name_row.addWidget(QLabel(t("Region name:", "Region 이름:", "区域名称：")))
         self.name_edit = QLineEdit("Pasted data" if self.paste_mode else self.path.stem)
-        self.name_edit.setToolTip("예: 'Ni 2p' 처럼 원소+오비탈로 지으면 정량 패널이 자동 인식합니다")
+        self.name_edit.setToolTip(t(
+            "Use an element and orbital name, e.g. 'Ni 2p', for automatic recognition in Quantify.",
+            "예: 'Ni 2p' 처럼 원소+오비탈로 지으면 정량 패널이 자동 인식합니다",
+            "名称使用元素和轨道，例如“Ni 2p”，定量面板即可自动识别。"))
         name_row.addWidget(self.name_edit)
         layout.addLayout(name_row)
 
