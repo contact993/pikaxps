@@ -54,6 +54,8 @@ jobs:
               Stop-Process -Id $process.Id -Force
             }
           }
+      - name: Smoke test main window controls
+        run: python build_scripts/windows_ui_smoke.py
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path "dist/PikaXPS" -DestinationPath "PikaXPS-Windows-x64.zip"
