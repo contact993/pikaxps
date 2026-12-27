@@ -169,10 +169,14 @@ class PeakTable(QWidget):
         self.table.currentCellChanged.connect(lambda r, *_: self.peakSelected.emit(r) if r >= 0 else None)
 
         self.btn_add_doublet = QPushButton(t("＋ Doublet", "＋ Doublet", "＋ 双峰"))
-        self.btn_add_doublet.setToolTip(
+        self.btn_add_doublet.setToolTip(t(
+            "Add a spin-orbit pair with theoretical spacing, area ratio, and linked FWHM.\n"
+            "Use this for p/d/f orbitals instead of adding two independent peaks.",
             "spin-orbit 짝 피크를 한 번에 추가합니다 — 간격·면적비·FWHM이 이론값으로 자동 고정.\n"
             "p/d/f 오비탈의 주성분은 반드시 이걸로 추가하세요 (자유 피크 2개로 두면\n"
-            "옵티마이저가 doublet 구조를 모른 채 제멋대로 배치합니다).")
+            "옵티마이저가 doublet 구조를 모른 채 제멋대로 배치합니다).",
+            "一次性添加自旋轨道双峰，并自动固定理论分裂能、面积比及关联 FWHM。\n"
+            "p/d/f 轨道请使用此功能添加双峰，不要将其作为两个独立峰添加。"))
         self.btn_add_doublet.clicked.connect(self._add_doublet)
         btn_add = QPushButton(t("＋ Peak", "＋ 피크", "＋ 峰"))
         btn_add.setToolTip(t("Add a single unconstrained peak — for satellites, s orbitals, etc.\n"

@@ -53,7 +53,10 @@ class MainWindow(QMainWindow):
         self.bg_combo.setCurrentText(BG_LABELS["SHIRLEY"])
         self.bg_combo.setToolTip(t("Background model — selecting one shows its help",
                                    "백그라운드 모델 — 선택하면 Help 패널에 설명이 표시됩니다", "背景模型 — 选择后会在帮助面板中显示说明"))
-        self.bg_combo.setStatusTip("백그라운드 종류 선택 (Shirley가 기본 — 자세한 설명은 도움말 탭)")
+        self.bg_combo.setStatusTip(t(
+            "Select a background model (Shirley is the default; see the Help tab)",
+            "백그라운드 종류 선택 (Shirley가 기본 — 자세한 설명은 도움말 탭)",
+            "选择背景模型（默认使用 Shirley；详见“帮助”选项卡）"))
         self.bg_combo.currentIndexChanged.connect(self._bg_kind_changed)
         controls.addWidget(self.bg_combo)
 
@@ -61,7 +64,10 @@ class MainWindow(QMainWindow):
         self.slope_spin.setRange(-1e6, 1e6)
         self.slope_spin.setDecimals(2)
         self.slope_spin.setPrefix("slope ")
-        self.slope_spin.setToolTip("Shirley+Linear의 선형 기울기 (counts/eV), 0 = 순수 Shirley")
+        self.slope_spin.setToolTip(t(
+            "Linear slope for Shirley+Linear (counts/eV); 0 = pure Shirley",
+            "Shirley+Linear의 선형 기울기 (counts/eV), 0 = 순수 Shirley",
+            "Shirley+Linear 的线性斜率（counts/eV）；0 表示纯 Shirley"))
         self.slope_spin.valueChanged.connect(self._bg_params_changed)
         self.slope_spin.setVisible(False)
         controls.addWidget(self.slope_spin)
@@ -70,7 +76,10 @@ class MainWindow(QMainWindow):
         self.tg_b.setRange(0.0, 1e5)
         self.tg_b.setDecimals(1)
         self.tg_b.setPrefix("B ")
-        self.tg_b.setToolTip("Tougaard B (eV²) — 0이면 고BE 끝점에 맞춰 자동 스케일")
+        self.tg_b.setToolTip(t(
+            "Tougaard B (eV²); 0 scales automatically to the high-BE endpoint",
+            "Tougaard B (eV²) — 0이면 고BE 끝점에 맞춰 자동 스케일",
+            "Tougaard B（eV²）；设为 0 时根据高结合能端点自动缩放"))
         self.tg_b.valueChanged.connect(self._bg_params_changed)
         self.tg_b.setVisible(False)
         self.tg_c = QDoubleSpinBox()
