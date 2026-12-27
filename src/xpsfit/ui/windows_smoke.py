@@ -1,10 +1,12 @@
 """Exercise the packaged application's main window controls on Windows CI."""
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 import traceback
 from contextlib import ExitStack
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
@@ -14,9 +16,9 @@ from PySide6.QtWidgets import (
     QAbstractButton, QApplication, QDialog, QFileDialog, QInputDialog, QMessageBox,
 )
 
-from xpsfit import refdb
-from xpsfit.core.spectrum import BackgroundSpec, Region
-from xpsfit.ui.main_window import MainWindow
+from .. import refdb
+from ..core.spectrum import BackgroundSpec, Region
+from .main_window import MainWindow
 
 
 def _menu_actions(menu):
@@ -47,12 +49,18 @@ def _fixture_region() -> Region:
     return region
 
 
-def main() -> int:
+def _report(message: str) -> None:
+    log_path = os.environ.get("PIKAXPS_UI_SMOKE_LOG")
+    if log_path:
+        Path(log_path).write_text(message + "\n", encoding="utf-8")
+    elif sys.stdout is not None:
+        print(message)
+
+
+def run(app: QApplication, window: MainWindow) -> int:
     with tempfile.TemporaryDirectory() as settings_dir:
         QSettings.setDefaultFormat(QSettings.Format.IniFormat)
         QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, settings_dir)
-        app = QApplication([])
-        window = MainWindow()
         failures: list[str] = []
         prior_excepthook = sys.excepthook
 
@@ -131,14 +139,10 @@ def main() -> int:
                 if window.isVisible():
                     raise RuntimeError("The main window did not close.")
 
-                print(f"UI smoke test passed: {action_count} menu actions, "
-                      f"{button_count} buttons; main window closed.")
+                _report(f"UI smoke test passed: {action_count} menu actions, "
+                        f"{button_count} buttons; main window closed.")
         finally:
             sys.excepthook = prior_excepthook
             if window.isVisible():
                 window.close()
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

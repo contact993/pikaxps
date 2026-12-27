@@ -35,27 +35,36 @@ jobs:
         shell: pwsh
         run: |
           if (!(Test-Path "dist/PikaXPS/PikaXPS.exe")) { exit 1 }
-      - name: Smoke test standalone app startup
+      - name: Smoke test packaged UI without Python on PATH
         shell: pwsh
         run: |
           Remove-Item Env:PYTHONHOME, Env:PYTHONPATH -ErrorAction SilentlyContinue
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           $app = (Resolve-Path "dist/PikaXPS/PikaXPS.exe").Path
-          $process = Start-Process -FilePath $app -PassThru
+          $env:PIKAXPS_UI_SMOKE_LOG = Join-Path $PWD "ui-smoke.log"
+          $process = Start-Process -FilePath $app -ArgumentList "--ui-smoke-test" -PassThru
           try {
-            Start-Sleep -Seconds 15
+            Wait-Process -Id $process.Id -Timeout 120
             $process.Refresh()
-            if ($process.HasExited) {
-              throw "PikaXPS exited during startup (exit code $($process.ExitCode))."
+            if ($process.ExitCode -ne 0) {
+              if (Test-Path $env:PIKAXPS_UI_SMOKE_LOG) {
+                Get-Content $env:PIKAXPS_UI_SMOKE_LOG
+              }
+              throw "Packaged UI smoke test failed (exit code $($process.ExitCode))."
             }
+            if (!(Test-Path $env:PIKAXPS_UI_SMOKE_LOG)) {
+              throw "Packaged UI smoke test did not write its report."
+            }
+            $report = Get-Content $env:PIKAXPS_UI_SMOKE_LOG -Raw
+            if ($report -notmatch "UI smoke test passed") { throw $report }
+            Write-Output $report
           }
           finally {
+            $process.Refresh()
             if (!$process.HasExited) {
               Stop-Process -Id $process.Id -Force
             }
           }
-      - name: Smoke test main window controls
-        run: python build_scripts/windows_ui_smoke.py
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path "dist/PikaXPS" -DestinationPath "PikaXPS-Windows-x64.zip"
