@@ -1,4 +1,4 @@
-"""Tiny inline i18n: t("English", "한국어") returns the active language's string.
+"""Tiny inline i18n: t("English", "한국어", "简体中文") returns the active language's string.
 
 Language is chosen once at startup (saved setting, else the OS locale) and
 changed from the Help ▸ Language menu (applied on restart). Keeping the
@@ -9,7 +9,7 @@ from __future__ import annotations
 from PySide6.QtCore import QLocale, QSettings
 
 _LANG: str | None = None
-LANGUAGES = {"en": "English", "ko": "한국어"}
+LANGUAGES = {"en": "English", "ko": "한국어", "zh": "中文（简体）"}
 
 
 def _settings() -> QSettings:
@@ -23,7 +23,13 @@ def current_language() -> str:
         if saved in LANGUAGES:
             _LANG = saved
         else:
-            _LANG = "ko" if QLocale.system().name().startswith("ko") else "en"
+            locale_name = QLocale.system().name()
+            if locale_name.startswith("ko"):
+                _LANG = "ko"
+            elif locale_name.startswith("zh"):
+                _LANG = "zh"
+            else:
+                _LANG = "en"
     return _LANG
 
 
@@ -35,8 +41,13 @@ def set_language(lang: str) -> None:
         _settings().setValue("language", lang)
 
 
-def t(en: str, ko: str) -> str:
-    return ko if current_language() == "ko" else en
+def t(en: str, ko: str, zh: str | None = None) -> str:
+    lang = current_language()
+    if lang == "ko":
+        return ko
+    if lang == "zh":
+        return zh if zh is not None else en
+    return en
 
 
 def restart_app() -> None:

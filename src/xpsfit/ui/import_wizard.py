@@ -38,7 +38,7 @@ class ImportWizard(QDialog):
         self.result_regions: list[Region] = []
         self.df: pd.DataFrame | None = None
         self.is_excel = bool(self.path) and importer.is_excel_file(self.path)
-        title = (t("Paste Data — from clipboard", "데이터 붙여넣기 — 클립보드")
+        title = (t("Paste Data — from clipboard", "데이터 붙여넣기 — 클립보드", "粘贴数据 — 来自剪贴板")
                  if self.paste_mode else f"Import — {self.path.name}")
         self.setWindowTitle(title)
         self.resize(860, 680)
@@ -48,13 +48,13 @@ class ImportWizard(QDialog):
         layout.setSpacing(10)
 
         # --- parsing controls ---
-        parse_box = QGroupBox(t("1. Paste data", "1. 데이터 붙여넣기") if self.paste_mode
-                              else t("1. Parse file", "1. 파일 파싱"))
+        parse_box = QGroupBox(t("1. Paste data", "1. 데이터 붙여넣기", "1. 粘贴数据") if self.paste_mode
+                              else t("1. Parse file", "1. 파일 파싱", "1. 解析文件"))
         pl = QHBoxLayout(parse_box)
         if self.is_excel:
             pv = QVBoxLayout()
             pv.addWidget(QLabel(t("Select sheets to import — <b>each checked sheet becomes a region</b> (click = preview)",
-                                  "가져올 시트 선택 — <b>체크한 시트가 각각 region</b>이 됩니다 (클릭 = 미리보기)")))
+                                  "가져올 시트 선택 — <b>체크한 시트가 각각 region</b>이 됩니다 (클릭 = 미리보기)", "选择要导入的工作表 — <b>每个勾选的工作表都会成为一个区域</b>（点击可预览）")))
             self.sheet_list = QListWidget()
             self.sheet_list.setMaximumHeight(118)
             self._sheet_cache: dict[str, pd.DataFrame | None] = {}
@@ -96,7 +96,7 @@ class ImportWizard(QDialog):
                 self.sniffed = importer.sniff_text(text or "")
             else:
                 self.sniffed = importer.sniff(self.path)
-            pl.addWidget(QLabel(t("Delimiter:", "구분자:")))
+            pl.addWidget(QLabel(t("Delimiter:", "구분자:", "分隔符：")))
             self.delim_combo = QComboBox()
             for name, val in DELIM_OPTIONS:
                 self.delim_combo.addItem(name, val)
@@ -104,7 +104,7 @@ class ImportWizard(QDialog):
             self.delim_combo.setCurrentIndex(idx)
             self.delim_combo.currentIndexChanged.connect(self._reparse)
             pl.addWidget(self.delim_combo)
-            pl.addWidget(QLabel(t("Data starts at row:", "데이터 시작 행:")))
+            pl.addWidget(QLabel(t("Data starts at row:", "데이터 시작 행:", "数据起始行：")))
             self.skip_spin = QSpinBox()
             self.skip_spin.setRange(0, 999)
             self.skip_spin.setValue(self.sniffed.skip_rows)
@@ -147,19 +147,19 @@ class ImportWizard(QDialog):
         self.preview = QTableWidget(0, 0)
         self.preview.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.preview.setFixedHeight(170)
-        layout.addWidget(QLabel(t("Parsed preview (first 12 rows):", "파싱 결과 미리보기 (앞 12행):")))
+        layout.addWidget(QLabel(t("Parsed preview (first 12 rows):", "파싱 결과 미리보기 (앞 12행):", "解析预览（前 12 行）：")))
         layout.addWidget(self.preview)
 
         # --- column mapping ---
-        map_box = QGroupBox(t("2. Select columns", "2. 열 선택"))
+        map_box = QGroupBox(t("2. Select columns", "2. 열 선택", "2. 选择列"))
         ml = QHBoxLayout(map_box)
-        ml.addWidget(QLabel(t("X (energy):", "X (에너지):")))
+        ml.addWidget(QLabel(t("X (energy):", "X (에너지):", "X（能量）：")))
         self.x_combo = QComboBox()
         ml.addWidget(self.x_combo)
-        ml.addWidget(QLabel(t("Y (intensity):", "Y (강도):")))
+        ml.addWidget(QLabel(t("Y (intensity):", "Y (강도):", "Y（强度）：")))
         self.y_combo = QComboBox()
         ml.addWidget(self.y_combo)
-        self.ke_check = QCheckBox(t("X is Kinetic Energy (convert to BE)", "X는 Kinetic Energy (BE로 변환)"))
+        self.ke_check = QCheckBox(t("X is Kinetic Energy (convert to BE)", "X는 Kinetic Energy (BE로 변환)", "X 是动能（转换为 BE）"))
         self.ke_check.setToolTip("BE = hν − KE 로 변환합니다 (일함수 무시, 통상 관례)")
         ml.addWidget(self.ke_check)
         self.hv_combo = QComboBox()
@@ -183,7 +183,7 @@ class ImportWizard(QDialog):
 
         # --- region name ---
         name_row = QHBoxLayout()
-        name_row.addWidget(QLabel(t("Region name:", "Region 이름:")))
+        name_row.addWidget(QLabel(t("Region name:", "Region 이름:", "区域名称：")))
         self.name_edit = QLineEdit("Pasted data" if self.paste_mode else self.path.stem)
         self.name_edit.setToolTip("예: 'Ni 2p' 처럼 원소+오비탈로 지으면 정량 패널이 자동 인식합니다")
         name_row.addWidget(self.name_edit)
