@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-xpsfit = ["refdb/*.json", "refdb/explanations/*.md", "refdb/explanations/en/*.md"]
+xpsfit = ["refdb/*.json", "refdb/explanations/*.md", "refdb/explanations/en/*.md", "refdb/explanations/zh/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

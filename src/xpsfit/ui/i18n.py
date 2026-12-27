@@ -1,8 +1,8 @@
 """Tiny inline i18n: t("English", "한국어", "简体中文") returns the active language's string.
 
-Language is chosen once at startup (saved setting, else the OS locale) and
-changed from the Help ▸ Language menu (applied on restart). Keeping the
-translations inline at each call site avoids a separate key catalogue.
+Language is chosen once at startup (saved setting, then Korean OS locale,
+otherwise Simplified Chinese) and changed from the Help ▸ Language menu
+(applied on restart). Keeping translations inline avoids a separate catalogue.
 """
 from __future__ import annotations
 
@@ -24,12 +24,12 @@ def current_language() -> str:
             _LANG = saved
         else:
             locale_name = QLocale.system().name()
-            if locale_name.startswith("ko"):
-                _LANG = "ko"
-            elif locale_name.startswith("zh"):
+            if locale_name.startswith("zh"):
                 _LANG = "zh"
+            elif locale_name.startswith("ko"):
+                _LANG = "ko"
             else:
-                _LANG = "en"
+                _LANG = "zh"
     return _LANG
 
 

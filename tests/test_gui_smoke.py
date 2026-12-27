@@ -139,11 +139,13 @@ def test_import_wizard_excel(qapp, tmp_path):
 
 def test_help_panel_renders(qapp):
     from xpsfit.ui.help_panel import HelpPanel
+    from xpsfit.ui.i18n import current_language
 
     h = HelpPanel()
     assert "Shirley" in h.browser.toPlainText()
     h.show_context("constraint")
-    assert "doublet" in h.browser.toPlainText().lower()
+    expected = "双峰" if current_language() == "zh" else "doublet"
+    assert expected in h.browser.toPlainText().lower()
 
 
 def test_constraint_dialog_roundtrip(qapp):

@@ -20,8 +20,8 @@ def _note(d: dict) -> str:
     """Localized note: choose the matching language-specific note, then fall back."""
     if current_language() == "en" and d.get("notes_en"):
         return d["notes_en"]
-    if current_language() == "zh" and d.get("notes_zh"):
-        return d["notes_zh"]
+    if current_language() == "zh":
+        return d.get("notes_zh") or d.get("notes_en", "")
     return d.get("notes_ko", "")
 
 
@@ -130,7 +130,8 @@ class RefDbPanel(QWidget):
         rec_row = QHBoxLayout()
         self.recipe_combo = QComboBox()
         for r in refdb.load_recipes():
-            self.recipe_combo.addItem(r["name"], r)
+            name = r.get("name_zh") if current_language() == "zh" else None
+            self.recipe_combo.addItem(name or r["name"], r)
         self.recipe_combo.currentIndexChanged.connect(self._recipe_info)
         rec_row.addWidget(self.recipe_combo, stretch=1)
         self.btn_recipe = QPushButton(t("Insert recipe", "Recipe 삽입", "插入配方"))
