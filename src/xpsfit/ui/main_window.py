@@ -46,14 +46,17 @@ class MainWindow(QMainWindow):
         v.setSpacing(8)
         controls = QHBoxLayout()
         controls.setSpacing(8)
-        controls.addWidget(QLabel(t("Background:", "백그라운드:")))
+        controls.addWidget(QLabel(t("Background:", "백그라운드:", "背景：")))
         self.bg_combo = QComboBox()
         for kind in BACKGROUND_TYPES:
             self.bg_combo.addItem(BG_LABELS[kind], kind)
         self.bg_combo.setCurrentText(BG_LABELS["SHIRLEY"])
         self.bg_combo.setToolTip(t("Background model — selecting one shows its help",
-                                   "백그라운드 모델 — 선택하면 Help 패널에 설명이 표시됩니다"))
-        self.bg_combo.setStatusTip("백그라운드 종류 선택 (Shirley가 기본 — 자세한 설명은 도움말 탭)")
+                                   "백그라운드 모델 — 선택하면 Help 패널에 설명이 표시됩니다", "背景模型 — 选择后会在帮助面板中显示说明"))
+        self.bg_combo.setStatusTip(t(
+            "Select a background model (Shirley is the default; see the Help tab)",
+            "백그라운드 종류 선택 (Shirley가 기본 — 자세한 설명은 도움말 탭)",
+            "选择背景模型（默认使用 Shirley；详见“帮助”选项卡）"))
         self.bg_combo.currentIndexChanged.connect(self._bg_kind_changed)
         controls.addWidget(self.bg_combo)
 
@@ -61,7 +64,10 @@ class MainWindow(QMainWindow):
         self.slope_spin.setRange(-1e6, 1e6)
         self.slope_spin.setDecimals(2)
         self.slope_spin.setPrefix("slope ")
-        self.slope_spin.setToolTip("Shirley+Linear의 선형 기울기 (counts/eV), 0 = 순수 Shirley")
+        self.slope_spin.setToolTip(t(
+            "Linear slope for Shirley+Linear (counts/eV); 0 = pure Shirley",
+            "Shirley+Linear의 선형 기울기 (counts/eV), 0 = 순수 Shirley",
+            "Shirley+Linear 的线性斜率（counts/eV）；0 表示纯 Shirley"))
         self.slope_spin.valueChanged.connect(self._bg_params_changed)
         self.slope_spin.setVisible(False)
         controls.addWidget(self.slope_spin)
@@ -70,7 +76,10 @@ class MainWindow(QMainWindow):
         self.tg_b.setRange(0.0, 1e5)
         self.tg_b.setDecimals(1)
         self.tg_b.setPrefix("B ")
-        self.tg_b.setToolTip("Tougaard B (eV²) — 0이면 고BE 끝점에 맞춰 자동 스케일")
+        self.tg_b.setToolTip(t(
+            "Tougaard B (eV²); 0 scales automatically to the high-BE endpoint",
+            "Tougaard B (eV²) — 0이면 고BE 끝점에 맞춰 자동 스케일",
+            "Tougaard B（eV²）；设为 0 时根据高结合能端点自动缩放"))
         self.tg_b.valueChanged.connect(self._bg_params_changed)
         self.tg_b.setVisible(False)
         self.tg_c = QDoubleSpinBox()
@@ -84,45 +93,45 @@ class MainWindow(QMainWindow):
         controls.addWidget(self.tg_b)
         controls.addWidget(self.tg_c)
 
-        self.btn_fit_bg = QPushButton(t("Fit BG", "BG 맞춤"))
+        self.btn_fit_bg = QPushButton(t("Fit BG", "BG 맞춤", "拟合背景"))
         self.btn_fit_bg.setToolTip(t(
             "Fit the background first, before adding peaks (step 1).\n"
             "Tougaard: auto B · Shirley/Linear: set by endpoints (drag the lines)",
             "백그라운드만 데이터에 먼저 맞춥니다 (피크 추가 전 1단계).\n"
-            "Tougaard: B를 자동 결정 · Shirley/Linear: 끝점으로 자동 결정(세로선 조절)"))
+            "Tougaard: B를 자동 결정 · Shirley/Linear: 끝점으로 자동 결정(세로선 조절)", "先只拟合背景，再添加峰（第 1 步）。\nTougaard：自动确定 B · Shirley/Linear：通过端点确定（拖动横线）"))
         self.btn_fit_bg.clicked.connect(self._fit_bg)
         controls.addWidget(self.btn_fit_bg)
 
-        self.bg_active_check = QCheckBox(t("Co-fit BG", "BG 동시 fit"))
+        self.bg_active_check = QCheckBox(t("Co-fit BG", "BG 동시 fit", "同时拟合背景"))
         self.bg_active_check.setToolTip(t(
             "Active Shirley: derive the background from the peak model and optimise it with the peaks.\n"
             "Less sensitive to noise — turn on when a plain Shirley looks wrong.",
             "Active Shirley (Sherwood 방식): 백그라운드를 피크 모델에서 유도해 피크와 함께 최적화합니다.\n"
-            "노이즈와 창 안의 다른 구조에 덜 민감 — 일반 Shirley로 백그라운드가 이상할 때 켜 보세요."))
+            "노이즈와 창 안의 다른 구조에 덜 민감 — 일반 Shirley로 백그라운드가 이상할 때 켜 보세요.", "Active Shirley：根据峰模型推导背景，并与峰一起优化。\n对噪声和数据结构更不敏感 — 普通 Shirley 结果异常时可启用。"))
         self.bg_active_check.toggled.connect(self._bg_active_toggled)
         controls.addWidget(self.bg_active_check)
 
-        self.btn_reset_range = QPushButton(t("↔ Range reset", "↔ 범위 초기화"))
+        self.btn_reset_range = QPushButton(t("↔ Range reset", "↔ 범위 초기화", "↔ 重置范围"))
         self.btn_reset_range.setToolTip(t("Reset the background/fit range to the full data (undo cropping)",
-                                          "백그라운드/fitting 범위를 전체 데이터로 되돌립니다 (자르기 취소)"))
+                                          "백그라운드/fitting 범위를 전체 데이터로 되돌립니다 (자르기 취소)", "将背景/拟合范围重置为完整数据（撤销裁剪）"))
         self.btn_reset_range.clicked.connect(self._reset_range)
         controls.addWidget(self.btn_reset_range)
         controls.addStretch(1)
 
-        self.btn_fit_peak = QPushButton(t("Optimise Peak", "선택 피크 최적화"))
+        self.btn_fit_peak = QPushButton(t("Optimise Peak", "선택 피크 최적화", "优化峰"))
         self.btn_fit_peak.setToolTip(t("Optimise only the selected peak (others fixed)",
-                                       "선택한 피크만 최적화 (나머지는 고정) — XPSPEAK의 Optimise Peak"))
+                                       "선택한 피크만 최적화 (나머지는 고정) — XPSPEAK의 Optimise Peak", "仅优化选中的峰（其他峰保持固定）"))
         self.btn_fit_peak.clicked.connect(self._fit_selected_peak)
-        self.btn_fit = QPushButton(t("⚡ Fit Region", "⚡ Region 피팅"))
+        self.btn_fit = QPushButton(t("⚡ Fit Region", "⚡ Region 피팅", "⚡ 拟合区域"))
         self.btn_fit.setObjectName("primary")
         self.btn_fit.setToolTip(t("Optimise all peaks under their constraints (repeats until converged)",
-                                  "현재 region의 모든 피크를 constraint대로 최적화 (수렴까지 자동 반복)"))
+                                  "현재 region의 모든 피크를 constraint대로 최적화 (수렴까지 자동 반복)", "按约束优化当前区域的所有峰（重复至收敛）"))
         self.btn_fit.clicked.connect(self._fit_region)
-        self.btn_fit_all = QPushButton(t("Fit All", "전체 피팅"))
+        self.btn_fit_all = QPushButton(t("Fit All", "전체 피팅", "全部拟合"))
         self.btn_fit_all.setToolTip(t("Optimise every region in turn",
-                                      "모든 region을 순서대로 최적화 — XPSPEAK의 Optimise All Regions"))
+                                      "모든 region을 순서대로 최적화 — XPSPEAK의 Optimise All Regions", "依次优化所有区域"))
         self.btn_fit_all.clicked.connect(self._fit_all)
-        self.btn_diagnose = QPushButton(t("🔍 Audit", "🔍 진단"))
+        self.btn_diagnose = QPushButton(t("🔍 Audit", "🔍 진단", "🔍 审核"))
         self.btn_diagnose.setToolTip(t(
             "Comprehensive fit audit — the checks a reviewer would run:\n"
             "· FWHM sanity / parameters stuck at bounds\n"
@@ -137,14 +146,14 @@ class MainWindow(QMainWindow):
             "· doublet 짝 존재·간격·면적비 vs 이론값\n"
             "· 금속 상태의 비대칭 라인섀입 / satellite 누락\n"
             "· 과적합 신호 (겹친 피크, 1% 미만 성분, 면적 0)\n"
-            "· C 1s 대전 보정 상태 · 잔차 통계(z + ΔBIC)"))
+            "· C 1s 대전 보정 상태 · 잔차 통계(z + ΔBIC)", "完整拟合审查 — 自动检查评审者关注的项目：\n· FWHM 合理性 / 参数是否卡在边界\n· 各峰 BE 与参考数据库对比（标记未知状态）\n· 双峰配对 / 分裂 / 面积比与理论值对比\n· 金属非对称性 / 是否缺少卫星峰\n· 过拟合信号（重叠、<1% 成分、零面积）\n· C 1s 电荷校正 · 残差统计（z + ΔBIC）"))
         self.btn_diagnose.clicked.connect(self._diagnose)
-        self.btn_export = QPushButton(t("Export ▾", "내보내기 ▾"))
+        self.btn_export = QPushButton(t("Export ▾", "내보내기 ▾", "导出 ▾"))
         export_menu = QMenu(self)
-        export_menu.addAction(t("Peak parameters (CSV)…", "피크 파라미터 (CSV)…"), self.export_params)
-        export_menu.addAction(t("Fitted curves (CSV)…", "피팅 곡선 (CSV)…"), self.export_curves)
-        export_menu.addAction(t("All regions (Excel)…", "전체 region (Excel)…"), self.export_excel)
-        export_menu.addAction(t("Figure (PNG/SVG/PDF)…", "그림 (PNG/SVG/PDF)…"), self.export_figure)
+        export_menu.addAction(t("Peak parameters (CSV)…", "피크 파라미터 (CSV)…", "峰参数（CSV）…"), self.export_params)
+        export_menu.addAction(t("Fitted curves (CSV)…", "피팅 곡선 (CSV)…", "拟合曲线（CSV）…"), self.export_curves)
+        export_menu.addAction(t("All regions (Excel)…", "전체 region (Excel)…", "所有区域（Excel）…"), self.export_excel)
+        export_menu.addAction(t("Figure (PNG/SVG/PDF)…", "그림 (PNG/SVG/PDF)…", "图像（PNG/SVG/PDF）…"), self.export_figure)
         self.btn_export.setMenu(export_menu)
         for b in (self.btn_fit_peak, self.btn_fit, self.btn_fit_all,
                   self.btn_diagnose, self.btn_export):
@@ -168,15 +177,15 @@ class MainWindow(QMainWindow):
         ll.setContentsMargins(2, 2, 2, 2)
         ll.addWidget(self.region_list)
         lb = QHBoxLayout()
-        b_imp = QPushButton(t("＋ Import", "＋ 불러오기"))
+        b_imp = QPushButton(t("＋ Import", "＋ 불러오기", "＋ 导入"))
         b_imp.clicked.connect(self.import_data)
-        b_paste = QPushButton(t("📋 Paste", "📋 붙여넣기"))
+        b_paste = QPushButton(t("📋 Paste", "📋 붙여넣기", "📋 粘贴"))
         b_paste.setToolTip(t("Paste table data copied from Excel (BE/intensity columns) as a new region",
-                             "클립보드의 표 데이터(엑셀에서 복사한 BE/강도 열)를 새 region으로"))
+                             "클립보드의 표 데이터(엑셀에서 복사한 BE/강도 열)를 새 region으로", "将从 Excel 复制的表格数据（BE/强度列）粘贴为新区域"))
         b_paste.clicked.connect(self.paste_data)
         b_del = QPushButton("－")
         b_del.setFixedWidth(36)
-        b_del.setToolTip(t("Delete the selected region", "선택한 region 삭제"))
+        b_del.setToolTip(t("Delete the selected region", "선택한 region 삭제", "删除选中的区域"))
         b_del.clicked.connect(self._remove_region)
         lb.addWidget(b_imp)
         lb.addWidget(b_paste)
@@ -184,7 +193,7 @@ class MainWindow(QMainWindow):
         ll.addLayout(lb)
 
         # --- BE shift (charge correction): apply ± to all/selected regions ---
-        shift_label = QLabel(t("BE Shift (charge correction)", "BE Shift (대전 보정)"))
+        shift_label = QLabel(t("BE Shift (charge correction)", "BE Shift (대전 보정)", "BE 偏移（电荷校正）"))
         shift_label.setProperty("class", "subtle")
         ll.addWidget(shift_label)
         sr1 = QHBoxLayout()
@@ -194,26 +203,26 @@ class MainWindow(QMainWindow):
         self.shift_spin.setSingleStep(0.05)
         self.shift_spin.setSuffix(" eV")
         self.shift_spin.setToolTip(t("Shift to apply (+ = toward higher BE). e.g. if C-C is at 285.10, use -0.30",
-                                     "적용할 시프트 (+면 고BE 쪽으로). 예: C-C가 285.10에 나왔으면 -0.30"))
+                                     "적용할 시프트 (+면 고BE 쪽으로). 예: C-C가 285.10에 나왔으면 -0.30", "要应用的偏移（+ 表示向更高 BE 方向）。例如 C-C 出现在 285.10，则使用 -0.30"))
         sr1.addWidget(self.shift_spin, stretch=1)
         b_auto = QPushButton("C-C→284.8")
         b_auto.setToolTip(t("Find the fitted adventitious C-C peak (near 284.8, largest area) and auto-fill the shift. Fit C 1s first.",
-                            "fitting된 adventitious C-C 피크(284.8 근처, 최대 면적)를 찾아\n필요한 시프트를 자동 계산해 채웁니다. C 1s를 먼저 피크분리하세요."))
+                            "fitting된 adventitious C-C 피크(284.8 근처, 최대 면적)를 찾아\n필요한 시프트를 자동 계산해 채웁니다. C 1s를 먼저 피크분리하세요.", "查找拟合出的吸附碳 C-C 峰（约 284.8，面积最大），并自动填充偏移。请先拟合 C 1s。"))
         b_auto.clicked.connect(self._auto_shift_from_c1s)
         sr1.addWidget(b_auto)
         ll.addLayout(sr1)
         sr2 = QHBoxLayout()
-        self.shift_all_check = QCheckBox(t("Apply to all", "전체 적용"))
+        self.shift_all_check = QCheckBox(t("Apply to all", "전체 적용", "全部应用"))
         self.shift_all_check.setChecked(True)
         self.shift_all_check.setToolTip(t("Uncheck to apply only to regions selected above (⌘-click for multiple)",
-                                          "끄면 위 목록에서 선택(⌘클릭으로 복수 선택)한 region에만 적용"))
+                                          "끄면 위 목록에서 선택(⌘클릭으로 복수 선택)한 region에만 적용", "取消勾选后，仅应用于上方选中的区域（⌘-点击可多选）"))
         sr2.addWidget(self.shift_all_check)
-        b_shift = QPushButton(t("Apply shift", "Shift 적용"))
+        b_shift = QPushButton(t("Apply shift", "Shift 적용", "应用偏移"))
         b_shift.clicked.connect(self._apply_shift)
         sr2.addWidget(b_shift, stretch=1)
         ll.addLayout(sr2)
 
-        dock_regions = QDockWidget(t("Regions", "Region 목록"), self)
+        dock_regions = QDockWidget(t("Regions", "Region 목록", "区域"), self)
         dock_regions.setWidget(left)
         dock_regions.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetMovable)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock_regions)
@@ -222,7 +231,7 @@ class MainWindow(QMainWindow):
         self.peak_table = PeakTable()
         self.peak_table.modelChanged.connect(self._model_edited)
         self.peak_table.peakSelected.connect(self.plot.highlight_component)
-        dock_table = QDockWidget(t("Peaks", "피크"), self)
+        dock_table = QDockWidget(t("Peaks", "피크", "峰"), self)
         dock_table.setWidget(self.peak_table)
         dock_table.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetMovable)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock_table)
@@ -237,11 +246,11 @@ class MainWindow(QMainWindow):
         self.help_panel = HelpPanel()
         self.quantify_panel = QuantifyPanel()
         tabs = QTabWidget()
-        tabs.addTab(self.refdb_panel, t("Reference DB", "레퍼런스 DB"))
-        tabs.addTab(self.help_panel, t("Help", "도움말"))
-        tabs.addTab(self.quantify_panel, t("Quantify", "정량"))
+        tabs.addTab(self.refdb_panel, t("Reference DB", "레퍼런스 DB", "参考数据库"))
+        tabs.addTab(self.help_panel, t("Help", "도움말", "帮助"))
+        tabs.addTab(self.quantify_panel, t("Quantify", "정량", "定量分析"))
         self.right_tabs = tabs
-        dock_right = QDockWidget(t("Reference / Help", "레퍼런스 / 도움말"), self)
+        dock_right = QDockWidget(t("Reference / Help", "레퍼런스 / 도움말", "参考 / 帮助"), self)
         dock_right.setWidget(tabs)
         dock_right.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetMovable)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock_right)
@@ -252,51 +261,51 @@ class MainWindow(QMainWindow):
 
         self._build_menu()
         self.statusBar().showMessage(t("Import data to begin — File ▸ Import Data…",
-                                       "데이터를 불러와 시작하세요 — File ▸ Import Data…"))
+                                       "데이터를 불러와 시작하세요 — File ▸ Import Data…", "请先导入数据 — 文件 ▸ 导入数据…"))
 
     # ---------- menu ----------
 
     def _build_menu(self) -> None:
-        m_file = self.menuBar().addMenu(t("&File", "파일(&F)"))
-        self._add_action(m_file, t("Import Data…", "데이터 불러오기…"), self.import_data, QKeySequence.StandardKey.Open)
-        self._add_action(m_file, t("Paste Data (clipboard)…", "데이터 붙여넣기 (클립보드)…"), self.paste_data, "Ctrl+Shift+V")
-        self._add_action(m_file, t("Open Project…", "프로젝트 열기…"), self.open_project)
-        self._add_action(m_file, t("Save Project", "프로젝트 저장"), self.save_project, QKeySequence.StandardKey.Save)
-        self._add_action(m_file, t("Save Project As…", "다른 이름으로 저장…"), lambda: self.save_project(force_dialog=True))
+        m_file = self.menuBar().addMenu(t("&File", "파일(&F)", "文件(&F)"))
+        self._add_action(m_file, t("Import Data…", "데이터 불러오기…", "导入数据…"), self.import_data, QKeySequence.StandardKey.Open)
+        self._add_action(m_file, t("Paste Data (clipboard)…", "데이터 붙여넣기 (클립보드)…", "粘贴数据（剪贴板）…"), self.paste_data, "Ctrl+Shift+V")
+        self._add_action(m_file, t("Open Project…", "프로젝트 열기…", "打开项目…"), self.open_project)
+        self._add_action(m_file, t("Save Project", "프로젝트 저장", "保存项目"), self.save_project, QKeySequence.StandardKey.Save)
+        self._add_action(m_file, t("Save Project As…", "다른 이름으로 저장…", "另存项目为…"), lambda: self.save_project(force_dialog=True))
         m_file.addSeparator()
-        m_export = m_file.addMenu(t("Export", "내보내기"))
-        self._add_action(m_export, t("Peak parameters (CSV)…", "피크 파라미터 (CSV)…"), self.export_params)
-        self._add_action(m_export, t("Fitted curves (CSV)…", "피팅 곡선 (CSV)…"), self.export_curves)
-        self._add_action(m_export, t("All regions (Excel)…", "전체 region (Excel)…"), self.export_excel)
-        self._add_action(m_export, t("Figure (PNG/SVG/PDF)…", "그림 (PNG/SVG/PDF)…"), self.export_figure)
+        m_export = m_file.addMenu(t("Export", "내보내기", "导出"))
+        self._add_action(m_export, t("Peak parameters (CSV)…", "피크 파라미터 (CSV)…", "峰参数（CSV）…"), self.export_params)
+        self._add_action(m_export, t("Fitted curves (CSV)…", "피팅 곡선 (CSV)…", "拟合曲线（CSV）…"), self.export_curves)
+        self._add_action(m_export, t("All regions (Excel)…", "전체 region (Excel)…", "所有区域（Excel）…"), self.export_excel)
+        self._add_action(m_export, t("Figure (PNG/SVG/PDF)…", "그림 (PNG/SVG/PDF)…", "图像（PNG/SVG/PDF）…"), self.export_figure)
         m_file.addSeparator()
-        self._add_action(m_file, t("Quit", "종료"), self.close, QKeySequence.StandardKey.Quit)
+        self._add_action(m_file, t("Quit", "종료", "退出"), self.close, QKeySequence.StandardKey.Quit)
 
-        m_tools = self.menuBar().addMenu(t("&Tools", "도구(&T)"))
-        self._add_action(m_tools, t("Batch Fit (same model, many files)…", "배치 피팅 (여러 파일 동일 모델)…"), self.batch_fit)
+        m_tools = self.menuBar().addMenu(t("&Tools", "도구(&T)", "工具(&T)"))
+        self._add_action(m_tools, t("Batch Fit (same model, many files)…", "배치 피팅 (여러 파일 동일 모델)…", "批量拟合（多个文件使用相同模型）…"), self.batch_fit)
 
-        m_help = self.menuBar().addMenu(t("&Help", "도움말(&H)"))
-        self._add_action(m_help, t("Recommended fitting workflow", "권장 Fitting 절차"), lambda: self._show_help("workflow"))
-        self._add_action(m_help, t("About backgrounds", "백그라운드 설명"), lambda: self._show_help("background"))
+        m_help = self.menuBar().addMenu(t("&Help", "도움말(&H)", "帮助(&H)"))
+        self._add_action(m_help, t("Recommended fitting workflow", "권장 Fitting 절차", "推荐的拟合流程"), lambda: self._show_help("workflow"))
+        self._add_action(m_help, t("About backgrounds", "백그라운드 설명", "关于背景"), lambda: self._show_help("background"))
         m_help.addSeparator()
-        m_lang = m_help.addMenu(t("Language", "언어 (Language)"))
+        m_lang = m_help.addMenu(t("Language", "언어 (Language)", "语言"))
         from .i18n import LANGUAGES, current_language
         for code, label in LANGUAGES.items():
             act = self._add_action(m_lang, label, lambda _=False, c=code: self._set_language(c))
             act.setCheckable(True)
             act.setChecked(current_language() == code)
         m_help.addSeparator()
-        self._add_action(m_help, t("⭐ Star PikaXPS on GitHub", "⭐ GitHub에서 PikaXPS Star"),
+        self._add_action(m_help, t("⭐ Star PikaXPS on GitHub", "⭐ GitHub에서 PikaXPS Star", "⭐ 在 GitHub 上为 PikaXPS 点星"),
                          lambda: self._open_url(""))
-        self._add_action(m_help, t("📑 How to cite PikaXPS…", "📑 PikaXPS 인용 방법…"), self._cite)
-        self._add_action(m_help, t("💬 Send feedback / report a bug", "💬 피드백 보내기 / 버그 신고"),
+        self._add_action(m_help, t("📑 How to cite PikaXPS…", "📑 PikaXPS 인용 방법…", "📑 如何引用 PikaXPS…"), self._cite)
+        self._add_action(m_help, t("💬 Send feedback / report a bug", "💬 피드백 보내기 / 버그 신고", "💬 发送反馈 / 报告错误"),
                          lambda: self._open_url("/issues/new/choose"))
-        self._add_action(m_help, t("📚 Submit a reference value", "📚 레퍼런스 값 제보"), lambda: self._open_url(
+        self._add_action(m_help, t("📚 Submit a reference value", "📚 레퍼런스 값 제보", "📚 提交参考值"), lambda: self._open_url(
             "/issues/new?template=reference_submission.yml"))
-        self._add_action(m_help, t("❤️ Support development (sponsor)", "❤️ 개발 지원 (후원)"),
+        self._add_action(m_help, t("❤️ Support development (sponsor)", "❤️ 개발 지원 (후원)", "❤️ 支持开发（赞助）"),
                          lambda: self._open_url("#sponsor", sponsor=True))
         m_help.addSeparator()
-        self._add_action(m_help, t("About", "정보"), self._about)
+        self._add_action(m_help, t("About", "정보", "关于"), self._about)
 
     def _set_language(self, code: str) -> None:
         from PySide6.QtWidgets import QMessageBox
@@ -305,10 +314,10 @@ class MainWindow(QMainWindow):
             return
         set_language(code)
         box = QMessageBox(self)
-        box.setWindowTitle(t("Language", "언어"))
-        box.setText(t("Language changed. Restart to apply.", "언어가 변경되었습니다. 재시작하면 적용됩니다."))
-        restart_btn = box.addButton(t("Restart now", "지금 재시작"), QMessageBox.ButtonRole.AcceptRole)
-        box.addButton(t("Later", "나중에"), QMessageBox.ButtonRole.RejectRole)
+        box.setWindowTitle(t("Language", "언어", "语言"))
+        box.setText(t("Language changed. Restart to apply.", "언어가 변경되었습니다. 재시작하면 적용됩니다.", "语言已更改。重新启动后生效。"))
+        restart_btn = box.addButton(t("Restart now", "지금 재시작", "立即重启"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(t("Later", "나중에", "稍后"), QMessageBox.ButtonRole.RejectRole)
         box.exec()
         if box.clickedButton() is restart_btn:
             restart_app()
@@ -342,7 +351,7 @@ class MainWindow(QMainWindow):
             if abs(r.be_shift) > 1e-9:
                 text += f"  ({r.be_shift:+.2f} eV)"
             item = QListWidgetItem(text, self.region_list)
-            item.setToolTip(f"{r.name} — 적용된 시프트 {r.be_shift:+.2f} eV"
+            item.setToolTip(f"{r.name} — {t('applied shift', '적용된 시프트', '已应用偏移')} {r.be_shift:+.2f} eV"
                             if abs(r.be_shift) > 1e-9 else r.name)
         self.region_list.blockSignals(False)
         if select is not None and 0 <= select < len(self.session.regions):
@@ -371,7 +380,10 @@ class MainWindow(QMainWindow):
         region = self._region()
         if region is None:
             return
-        name, ok = QInputDialog.getText(self, "Rename region", "이름 (예: Ni 2p):", text=region.name)
+        name, ok = QInputDialog.getText(
+            self, t("Rename region", "Rename region", "重命名区域"),
+            t("Name (e.g. Ni 2p):", "이름 (예: Ni 2p):", "名称（例如 Ni 2p）："),
+            text=region.name)
         if ok and name.strip():
             region.name = name.strip()
             self._refresh_region_list(select=self._current)
@@ -439,7 +451,9 @@ class MainWindow(QMainWindow):
         region.background.hi = None
         self.plot.set_region(region)
         self.peak_table.refresh()
-        self.statusBar().showMessage("범위를 전체 데이터로 초기화했습니다", 4000)
+        self.statusBar().showMessage(t(
+            "Range reset to the full data.", "범위를 전체 데이터로 초기화했습니다",
+            "范围已重置为完整数据。"), 4000)
 
     def _fit_bg(self) -> None:
         region = self._region()
@@ -471,11 +485,15 @@ class MainWindow(QMainWindow):
     def _insert_peaks(self, peaks: list) -> None:
         region = self._region()
         if region is None:
-            QMessageBox.information(self, APP_NAME, "먼저 데이터를 import 하세요.")
+            QMessageBox.information(self, APP_NAME, t(
+                "Import data first.", "먼저 데이터를 import 하세요.", "请先导入数据。"))
             return
         region.peaks.extend(peaks)
         self._model_edited()
-        self.statusBar().showMessage(f"{len(peaks)}개 피크 삽입됨 (constraint 포함)", 4000)
+        self.statusBar().showMessage(t(
+            f"Inserted {len(peaks)} peaks (with constraints).",
+            f"{len(peaks)}개 피크 삽입됨 (constraint 포함)",
+            f"已插入 {len(peaks)} 个峰（含约束）。"), 4000)
 
     def _peak_dragged(self, index: int, center: float, height: float) -> None:
         region = self._region()
@@ -483,7 +501,10 @@ class MainWindow(QMainWindow):
             return
         p = region.peaks[index]
         if p.pinned:
-            self.statusBar().showMessage("📌 고정된 피크입니다 — 테이블에서 핀을 해제하면 움직일 수 있어요", 4000)
+            self.statusBar().showMessage(t(
+                "📌 This peak is pinned — unpin it in the table to move it.",
+                "📌 고정된 피크입니다 — 테이블에서 핀을 해제하면 움직일 수 있어요",
+                "📌 此峰已固定 — 在表格中取消固定后即可移动。"), 4000)
             return
         if p.center.expr is None and p.center.vary:
             i1, i2 = region.crop_indices()
@@ -499,7 +520,10 @@ class MainWindow(QMainWindow):
     def _fit_region(self) -> None:
         region = self._region()
         if region is None or not region.peaks:
-            self.statusBar().showMessage("피크가 없습니다 — Reference DB에서 삽입하거나 Add peak", 4000)
+            self.statusBar().showMessage(t(
+                "No peaks — insert one from the Reference DB or use Add peak.",
+                "피크가 없습니다 — Reference DB에서 삽입하거나 Add peak",
+                "尚无峰 — 请从参考数据库插入，或点击“添加峰”。"), 4000)
             return
         self.setCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -515,7 +539,10 @@ class MainWindow(QMainWindow):
         region = self._region()
         row = self.peak_table.table.currentRow()
         if region is None or row < 0 or row >= len(region.peaks):
-            self.statusBar().showMessage("피크 테이블에서 최적화할 피크를 선택하세요", 4000)
+            self.statusBar().showMessage(t(
+                "Select a peak to optimize in the peak table.",
+                "피크 테이블에서 최적화할 피크를 선택하세요",
+                "请在峰表中选择要优化的峰。"), 4000)
             return
         res, rounds = fitting.fit_until_converged(region, only_peak=row, max_rounds=4)
         self._model_edited()
@@ -526,7 +553,10 @@ class MainWindow(QMainWindow):
         from ..core import audit as audit_mod
         region = self._region()
         if region is None or not region.peaks:
-            self.statusBar().showMessage("진단하려면 먼저 피크 모델을 만들고 fitting하세요", 6000)
+            self.statusBar().showMessage(t(
+                "Build and fit a peak model before running the audit.",
+                "진단하려면 먼저 피크 모델을 만들고 fitting하세요",
+                "请先建立并拟合峰模型，再运行审核。"), 6000)
             return
         self.setCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -535,10 +565,14 @@ class MainWindow(QMainWindow):
             self.unsetCursor()
         d = report.diagnosis
         if d is not None and d.suspect_be is not None:
-            self.plot.show_guides([(d.suspect_be, "진단: 미설명 구조")])
+            self.plot.show_guides([(d.suspect_be, t(
+                "Audit: unexplained structure", "진단: 미설명 구조", "审核：未解释结构"))])
         self._show_audit_dialog(region.name, report)
         bad, warn, ok = report.counts()
-        self.statusBar().showMessage(f"진단 완료 — 문제 {bad} · 확인 필요 {warn} · 통과 {ok}", 9000)
+        self.statusBar().showMessage(t(
+            f"Audit complete — {bad} issues · {warn} warnings · {ok} passed",
+            f"진단 완료 — 문제 {bad} · 확인 필요 {warn} · 통과 {ok}",
+            f"审核完成 — {bad} 项问题 · {warn} 项需确认 · {ok} 项通过"), 9000)
 
     def _show_audit_dialog(self, region_name: str, report) -> None:
         from PySide6.QtWidgets import QDialogButtonBox, QTextBrowser, QVBoxLayout
@@ -555,16 +589,18 @@ class MainWindow(QMainWindow):
                 f"<td style='color:#5b6b7e; padding:4px 10px 4px 0; white-space:nowrap;'>[{f.topic}]</td>"
                 f"<td style='padding:4px 0;'>{f.message}</td></tr>")
         html = (
-            f"<h3 style='margin:0 0 4px 0;'>Fitting 진단 — {region_name}</h3>"
+            f"<h3 style='margin:0 0 4px 0;'>{t('Fit audit', 'Fitting 진단', '拟合审核')} — {region_name}</h3>"
             f"<p style='color:#5b6b7e; margin:0 0 10px 0;'>"
-            f"<b style='color:{colors['bad']}'>문제 {bad}</b> · "
-            f"<b style='color:{colors['warn']}'>확인 필요 {warn}</b> · "
-            f"<b style='color:{colors['ok']}'>통과 {ok}</b></p>"
+            f"<b style='color:{colors['bad']}'>{t('Issues', '문제', '问题')} {bad}</b> · "
+            f"<b style='color:{colors['warn']}'>{t('Review', '확인 필요', '需确认')} {warn}</b> · "
+            f"<b style='color:{colors['ok']}'>{t('Passed', '통과', '通过')} {ok}</b></p>"
             f"<table style='border-collapse:collapse;'>{''.join(rows)}</table>"
-            f"<p style='color:#5b6b7e; font-size:12px; margin-top:12px;'>기준: Biesinger "
-            f"<i>Appl. Surf. Sci.</i> 257 (2011), Baer <i>JVST A</i> 37 (2019) 보고 권고 + BIC 모델 선택</p>")
+            f"<p style='color:#5b6b7e; font-size:12px; margin-top:12px;'>"
+            f"{t('Criteria', '기준', '依据')}: Biesinger "
+            f"<i>Appl. Surf. Sci.</i> 257 (2011), Baer <i>JVST A</i> 37 (2019) "
+            f"{t('reporting guidelines + BIC model selection', '보고 권고 + BIC 모델 선택', '报告建议与 BIC 模型选择')}</p>")
         dlg = QDialog(self)
-        dlg.setWindowTitle(f"진단 — {region_name}")
+        dlg.setWindowTitle(f"{t('Fit audit', '진단', '拟合审核')} — {region_name}")
         dlg.resize(720, 480)
         lay = QVBoxLayout(dlg)
         browser = QTextBrowser()
@@ -588,7 +624,8 @@ class MainWindow(QMainWindow):
         finally:
             self.unsetCursor()
         self._model_edited()
-        self.statusBar().showMessage(f"{n}개 region 최적화 완료", 6000)
+        self.statusBar().showMessage(t(
+            f"Optimized {n} regions.", f"{n}개 region 최적화 완료", f"已优化 {n} 个区域。"), 6000)
 
     # ---------- file actions ----------
 
@@ -603,7 +640,9 @@ class MainWindow(QMainWindow):
             try:
                 regions = load_vamas(path)
             except Exception as e:  # noqa: BLE001
-                QMessageBox.warning(self, APP_NAME, f"VAMAS 읽기 실패: {e}")
+                QMessageBox.warning(self, APP_NAME, t(
+                    f"Could not read VAMAS file: {e}", f"VAMAS 읽기 실패: {e}",
+                    f"无法读取 VAMAS 文件：{e}"))
                 return
             self.session.regions.extend(regions)
             self._refresh_region_list(select=len(self.session.regions) - 1)
@@ -614,7 +653,9 @@ class MainWindow(QMainWindow):
             self._refresh_region_list(select=len(self.session.regions) - len(wizard.result_regions))
             if len(wizard.result_regions) > 1:
                 self.statusBar().showMessage(
-                    f"{len(wizard.result_regions)}개 시트를 region으로 가져왔습니다", 6000)
+                    t(f"Imported {len(wizard.result_regions)} sheets as regions.",
+                      f"{len(wizard.result_regions)}개 시트를 region으로 가져왔습니다",
+                      f"已将 {len(wizard.result_regions)} 个工作表导入为区域。"), 6000)
 
     def paste_data(self) -> None:
         """New region from clipboard table data (e.g. two columns copied in Excel)."""
@@ -631,10 +672,12 @@ class MainWindow(QMainWindow):
         try:
             self.session = Session.load(path)
         except Exception as e:  # noqa: BLE001
-            QMessageBox.warning(self, APP_NAME, f"프로젝트 열기 실패: {e}")
+            QMessageBox.warning(self, APP_NAME, t(
+                f"Could not open project: {e}", f"프로젝트 열기 실패: {e}",
+                f"无法打开项目：{e}"))
             return
         self._refresh_region_list()
-        self.statusBar().showMessage(f"열림: {path}", 5000)
+        self.statusBar().showMessage(t(f"Opened: {path}", f"열림: {path}", f"已打开：{path}"), 5000)
 
     def save_project(self, force_dialog: bool = False) -> None:
         path = self.session.path
@@ -645,7 +688,7 @@ class MainWindow(QMainWindow):
                 return
             path = p
         saved = self.session.save(path)
-        self.statusBar().showMessage(f"저장됨: {saved}", 5000)
+        self.statusBar().showMessage(t(f"Saved: {saved}", f"저장됨: {saved}", f"已保存：{saved}"), 5000)
 
     def export_params(self) -> None:
         region = self._region()
@@ -682,7 +725,7 @@ class MainWindow(QMainWindow):
             "PNG (*.png);;SVG (*.svg);;PDF (*.pdf)")
         if path:
             export.save_figure(region, path)
-            self.statusBar().showMessage(f"Figure 저장됨: {path}", 5000)
+            self.statusBar().showMessage(t(f"Figure saved: {path}", f"Figure 저장됨: {path}", f"图像已保存：{path}"), 5000)
 
     # ---------- tools ----------
 
@@ -695,12 +738,16 @@ class MainWindow(QMainWindow):
                     best = p
         if best is None:
             self.statusBar().showMessage(
-                "fitting된 C 1s 피크가 없습니다 — C 1s region을 먼저 피크분리하세요", 7000)
+                t("No fitted C 1s peak — fit the C 1s region first.",
+                  "fitting된 C 1s 피크가 없습니다 — C 1s region을 먼저 피크분리하세요",
+                  "没有已拟合的 C 1s 峰 — 请先拟合 C 1s 区域。"), 7000)
             return
         delta = 284.8 - best.center.value
         self.shift_spin.setValue(delta)
         self.statusBar().showMessage(
-            f"C-C {best.center.value:.2f} eV 기준 → {delta:+.2f} eV 계산됨. 'Shift 적용'을 누르세요", 9000)
+            t(f"C–C at {best.center.value:.2f} eV → calculated shift {delta:+.2f} eV. Click Apply shift.",
+              f"C-C {best.center.value:.2f} eV 기준 → {delta:+.2f} eV 계산됨. 'Shift 적용'을 누르세요",
+              f"C–C 位于 {best.center.value:.2f} eV → 已计算偏移 {delta:+.2f} eV。请点击“应用偏移”。"), 9000)
         self.help_panel.show_context("charge")
 
     def _apply_shift(self) -> None:
@@ -716,13 +763,18 @@ class MainWindow(QMainWindow):
             r.shift_be(delta)
         current = self._current
         self._refresh_region_list(select=current)
-        self.statusBar().showMessage(f"{len(targets)}개 region에 {delta:+.2f} eV 적용됨", 7000)
+        self.statusBar().showMessage(t(
+            f"Applied {delta:+.2f} eV to {len(targets)} regions.",
+            f"{len(targets)}개 region에 {delta:+.2f} eV 적용됨",
+            f"已对 {len(targets)} 个区域应用 {delta:+.2f} eV 偏移。"), 7000)
 
     def batch_fit(self) -> None:
         region = self._region()
         if region is None or not region.peaks:
-            QMessageBox.information(self, APP_NAME,
-                                    "현재 region에 fitting 모델이 있어야 합니다 (템플릿으로 사용).")
+            QMessageBox.information(self, APP_NAME, t(
+                "The current region needs a fitted model to use as the template.",
+                "현재 region에 fitting 모델이 있어야 합니다 (템플릿으로 사용).",
+                "当前区域必须有拟合模型，才能将其用作模板。"))
             return
         BatchFitDialog(region, self).exec()
 
@@ -756,7 +808,8 @@ class MainWindow(QMainWindow):
     def _citation_sentence(self) -> str:
         from .. import REPO_URL
         return t(f"XPS spectra were analyzed (peak-fitted) using PikaXPS ({REPO_URL}).",
-                 f"XPS 스펙트럼은 PikaXPS ({REPO_URL})으로 분석(피크 피팅)하였다.")
+                 f"XPS 스펙트럼은 PikaXPS ({REPO_URL})으로 분석(피크 피팅)하였다.",
+                 f"使用 PikaXPS ({REPO_URL}) 对 XPS 光谱进行了峰拟合分析。")
 
     def _cite(self) -> None:
         from PySide6.QtWidgets import QApplication
@@ -765,29 +818,29 @@ class MainWindow(QMainWindow):
         sentence = self._citation_sentence()
         bibtex = self._citation_bibtex()
         box = QMessageBox(self)
-        box.setWindowTitle(t("How to cite PikaXPS", "PikaXPS 인용 방법"))
+        box.setWindowTitle(t("How to cite PikaXPS", "PikaXPS 인용 방법", "如何引用 PikaXPS"))
         box.setText(t(
             "The simplest way: add one line to your Methods / Experimental section.\n"
             "For most journals this is a complete software citation — nothing more is needed.",
             "가장 간단한 방법: Methods / Experimental 섹션에 한 줄 넣으면 됩니다.\n"
-            "대부분의 저널에선 이걸로 충분한 소프트웨어 인용입니다 — 그 이상 필요 없습니다."))
+            "대부분의 저널에선 이걸로 충분한 소프트웨어 인용입니다 — 그 이상 필요 없습니다.", "最简单的方法是在 Methods / Experimental 部分添加一行。\n对大多数期刊来说，这已构成完整的软件引用，无需更多内容。"))
         box.setInformativeText(
             f"<pre style='font-family:monospace;font-size:11px;white-space:pre-wrap'>{sentence}</pre>"
             + t("Need a formal reference-list entry? Copy the BibTeX or open the citation page.",
-                "참고문헌 목록용 형식 인용이 필요하면 BibTeX를 복사하거나 인용 페이지를 여세요."))
-        sent_btn = box.addButton(t("Copy sentence", "문장 복사"), QMessageBox.ButtonRole.ActionRole)
-        bib_btn = box.addButton(t("Copy BibTeX", "BibTeX 복사"), QMessageBox.ButtonRole.ActionRole)
-        web_btn = box.addButton(t("Open citation page", "인용 페이지 열기"), QMessageBox.ButtonRole.ActionRole)
+                "참고문헌 목록용 형식 인용이 필요하면 BibTeX를 복사하거나 인용 페이지를 여세요.", "需要正式的参考文献条目？复制 BibTeX 或打开引用页面。"))
+        sent_btn = box.addButton(t("Copy sentence", "문장 복사", "复制句子"), QMessageBox.ButtonRole.ActionRole)
+        bib_btn = box.addButton(t("Copy BibTeX", "BibTeX 복사", "复制 BibTeX"), QMessageBox.ButtonRole.ActionRole)
+        web_btn = box.addButton(t("Open citation page", "인용 페이지 열기", "打开引用页面"), QMessageBox.ButtonRole.ActionRole)
         box.addButton(QMessageBox.StandardButton.Close)
         box.exec()
         clicked = box.clickedButton()
         if clicked is sent_btn:
             QApplication.clipboard().setText(sentence)
-            self.statusBar().showMessage(t("Citation sentence copied.", "인용 문장을 복사했습니다."), 5000)
+            self.statusBar().showMessage(t("Citation sentence copied.", "인용 문장을 복사했습니다.", "引用句已复制。"), 5000)
         elif clicked is bib_btn:
             QApplication.clipboard().setText(bibtex)
             self.statusBar().showMessage(
-                t("BibTeX copied to clipboard.", "BibTeX를 클립보드에 복사했습니다."), 5000)
+                t("BibTeX copied to clipboard.", "BibTeX를 클립보드에 복사했습니다.", "BibTeX 已复制到剪贴板。"), 5000)
         elif clicked is web_btn:
             QDesktopServices.openUrl(QUrl("https://contact993.github.io/pikaxps/cite/"))
 
@@ -798,14 +851,14 @@ class MainWindow(QMainWindow):
             self, APP_NAME,
             f"<b>{APP_NAME} {__version__}</b> — free XPS peak fitting (GPLv3)<br>"
             + t("XPSPEAK workflow + fit auditor + reference DB + guides",
-                "XPSPEAK 워크플로 + fit audit + 레퍼런스 DB + 한국어 가이드") + "<br><br>"
+                "XPSPEAK 워크플로 + fit audit + 레퍼런스 DB + 한국어 가이드", "XPSPEAK 流程 + 拟合审核器 + 参考数据库 + 使用指南") + "<br><br>"
             + "Engine: lmfit / scipy · pyqtgraph<br>"
             + "Uses Qt via PySide6 under the LGPLv3 — Qt source: https://www.qt.io/download<br><br>"
             + t("BE database: literature reference values (each entry cites its source) — ",
-                "BE 데이터베이스: 문헌 레퍼런스 값 (각 항목에 출처 표기) — ")
+                "BE 데이터베이스: 문헌 레퍼런스 값 (각 항목에 출처 표기) — ", "BE 数据库：文献参考值（每个条目均注明来源）— ")
             + "Biesinger et al., Moulder Handbook, NIST SRD 20<br><br>"
             + t("If PikaXPS helps your research, please ⭐ star it on GitHub and cite it "
                 "(Help ▸ How to cite PikaXPS).",
                 "PikaXPS가 연구에 도움이 됐다면 GitHub에서 ⭐ Star와 인용 부탁드립니다 "
-                "(도움말 ▸ PikaXPS 인용 방법).") + "<br>"
+                "(도움말 ▸ PikaXPS 인용 방법).", "如果 PikaXPS 对您的研究有帮助，请在 GitHub 上为它 ⭐ 点星，并予以引用（帮助 ▸ 如何引用 PikaXPS）。") + "<br>"
             + f"<a href='{REPO_URL}'>{host}</a>")

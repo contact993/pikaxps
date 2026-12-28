@@ -1,8 +1,14 @@
 import numpy as np
 import pytest
 
+from xpsfit import i18n
 from xpsfit.core import diagnose, fitting, lineshapes
 from xpsfit.core.spectrum import BackgroundSpec, Peak, Region
+
+
+@pytest.fixture(autouse=True)
+def chinese_locale(monkeypatch):
+    monkeypatch.setattr(i18n, "_LANG", "zh")
 
 
 def make_two_peak_data(noise=12.0, seed=8):
@@ -23,7 +29,7 @@ def test_missing_peak_is_detected():
     assert d.z_score > 5.0
     assert d.suspect_be == pytest.approx(288.6, abs=0.4)
     assert d.delta_bic is not None and d.delta_bic < -10.0
-    assert "가능성이 높" in d.verdict
+    assert "可能需要额外组分" in d.verdict
     # user's model untouched by the trial fit
     assert len(region.peaks) == 1
 
@@ -36,10 +42,10 @@ def test_adequate_model_reports_no_evidence():
     d = diagnose.diagnose(region)
     assert d.z_score < 5.0  # mild bg-endpoint mismatch allowed
     assert d.suspect_be is None  # nothing flagged on the plot
-    assert "충분" in d.verdict
+    assert "足够" in d.verdict
 
 
 def test_no_peaks_guidance():
     region = make_two_peak_data()
     d = diagnose.diagnose(region)
-    assert "피크가 없습니다" in d.verdict
+    assert d.verdict == "没有峰"

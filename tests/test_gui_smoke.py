@@ -7,8 +7,14 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import numpy as np
 import pytest
 
+from xpsfit import i18n
 from xpsfit.core import lineshapes
 from xpsfit.core.spectrum import BackgroundSpec, Region
+
+
+@pytest.fixture(autouse=True)
+def chinese_locale(monkeypatch):
+    monkeypatch.setattr(i18n, "_LANG", "zh")
 
 
 @pytest.fixture(scope="module")
@@ -139,11 +145,13 @@ def test_import_wizard_excel(qapp, tmp_path):
 
 def test_help_panel_renders(qapp):
     from xpsfit.ui.help_panel import HelpPanel
+    from xpsfit.ui.i18n import current_language
 
     h = HelpPanel()
     assert "Shirley" in h.browser.toPlainText()
     h.show_context("constraint")
-    assert "doublet" in h.browser.toPlainText().lower()
+    expected = "双峰" if current_language() == "zh" else "doublet"
+    assert expected in h.browser.toPlainText().lower()
 
 
 def test_constraint_dialog_roundtrip(qapp):
@@ -241,12 +249,12 @@ def test_feedback_round_features(qapp):
     assert region.peaks[1].fwhm.expr is None
     assert region.peaks[1].center.vary
     msg = w.statusBar().currentMessage()
-    assert "🔓" in msg and "FWHM" in msg and "범위 확장" in msg
+    assert "🔓" in msg and "FWHM" in msg and "已扩展范围" in msg
 
     # no selection -> guidance, not silence
     w.peak_table.table.setCurrentCell(-1, -1)
     w.peak_table._free_peak()
-    assert "선택" in w.statusBar().currentMessage()
+    assert "选择" in w.statusBar().currentMessage()
     w.peak_table.table.setCurrentCell(1, 0)
 
     # range reset clears crop
@@ -313,7 +321,7 @@ def test_add_doublet_button(qapp):
     assert peaks[1].center.expr == "p0_center + 2.98"
     assert peaks[1].area.expr == "p0_area * 0.75"
     assert peaks[1].fwhm.expr == "p0_fwhm"
-    assert "doublet 추가" in w.statusBar().currentMessage()
+    assert "已添加" in w.statusBar().currentMessage()
 
     # unrecognized region name -> disabled
     region2 = make_s2p_region()
@@ -348,7 +356,7 @@ def test_type_column_conversions(qapp):
 
     # type combo shows states
     combo0 = w.peak_table.table.cellWidget(0, 0)
-    assert combo0.currentText() == "Doublet"
+    assert combo0.currentText() == "双峰"
     combo2 = w.peak_table.table.cellWidget(2, 0)
     assert not combo2.isEnabled() and combo2.currentText().startswith("└")
 
@@ -423,7 +431,7 @@ def test_peak_pinning(qapp):
     region.peaks[0].pinned = True
     region.peaks[1].pinned = True
     res = fitting.fit_region(region)
-    assert "고정" in res.message
+    assert "已固定" in res.message
 
     # session round-trip keeps the pin
     from xpsfit.core.spectrum import Region as R2

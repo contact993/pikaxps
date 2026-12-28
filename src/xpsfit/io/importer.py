@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..i18n import t
 from ..core.spectrum import Region
 
 AL_KALPHA = 1486.6  # eV
@@ -164,12 +165,18 @@ def load_excel(path: str | Path, sheet: str | int = 0) -> pd.DataFrame:
         # fall back: any column with a meaningful number of numeric cells
         keep = [c for c in raw.columns if counts[c] >= max(5, 0.2 * len(raw))]
     if len(keep) < 2:
-        raise ValueError("시트에서 숫자 데이터 열을 찾지 못했습니다")
+        raise ValueError(t(
+            "No numeric data columns found in the sheet.",
+            "시트에서 숫자 데이터 열을 찾지 못했습니다",
+            "工作表中未找到数值数据列。"))
     data = num[keep]
     rows_ok = data.notna().all(axis=1)
     first_row = int(rows_ok.idxmax()) if rows_ok.any() else None
     if first_row is None:
-        raise ValueError("시트에서 숫자 데이터 행을 찾지 못했습니다")
+        raise ValueError(t(
+            "No numeric data rows found in the sheet.",
+            "시트에서 숫자 데이터 행을 찾지 못했습니다",
+            "工作表中未找到数值数据行。"))
     df = data.loc[rows_ok].reset_index(drop=True)
 
     # header = up to two text rows directly above the block, joined per column

@@ -20,7 +20,10 @@ from ..core.spectrum import Region
 from .i18n import t
 from ..io import importer
 
-DELIM_OPTIONS = [("자동/공백 (whitespace)", None), ("Tab", "\t"), ("Comma ,", ","), ("Semicolon ;", ";")]
+DELIM_OPTIONS = [
+    (t("Auto / whitespace", "자동/공백 (whitespace)", "自动/空白字符"), None),
+    ("Tab", "\t"), ("Comma ,", ","), ("Semicolon ;", ";"),
+]
 
 
 class ImportWizard(QDialog):
@@ -38,7 +41,7 @@ class ImportWizard(QDialog):
         self.result_regions: list[Region] = []
         self.df: pd.DataFrame | None = None
         self.is_excel = bool(self.path) and importer.is_excel_file(self.path)
-        title = (t("Paste Data — from clipboard", "데이터 붙여넣기 — 클립보드")
+        title = (t("Paste Data — from clipboard", "데이터 붙여넣기 — 클립보드", "粘贴数据 — 来自剪贴板")
                  if self.paste_mode else f"Import — {self.path.name}")
         self.setWindowTitle(title)
         self.resize(860, 680)
@@ -48,13 +51,13 @@ class ImportWizard(QDialog):
         layout.setSpacing(10)
 
         # --- parsing controls ---
-        parse_box = QGroupBox(t("1. Paste data", "1. 데이터 붙여넣기") if self.paste_mode
-                              else t("1. Parse file", "1. 파일 파싱"))
+        parse_box = QGroupBox(t("1. Paste data", "1. 데이터 붙여넣기", "1. 粘贴数据") if self.paste_mode
+                              else t("1. Parse file", "1. 파일 파싱", "1. 解析文件"))
         pl = QHBoxLayout(parse_box)
         if self.is_excel:
             pv = QVBoxLayout()
             pv.addWidget(QLabel(t("Select sheets to import — <b>each checked sheet becomes a region</b> (click = preview)",
-                                  "가져올 시트 선택 — <b>체크한 시트가 각각 region</b>이 됩니다 (클릭 = 미리보기)")))
+                                  "가져올 시트 선택 — <b>체크한 시트가 각각 region</b>이 됩니다 (클릭 = 미리보기)", "选择要导入的工作表 — <b>每个勾选的工作表都会成为一个区域</b>（点击可预览）")))
             self.sheet_list = QListWidget()
             self.sheet_list.setMaximumHeight(118)
             self._sheet_cache: dict[str, pd.DataFrame | None] = {}
@@ -65,7 +68,7 @@ class ImportWizard(QDialog):
                 except Exception:  # noqa: BLE001 - non-data sheet
                     self._sheet_cache[s] = None
                 ok = self._sheet_cache[s] is not None
-                item = QListWidgetItem(s if ok else f"{s}  (표 데이터 없음)")
+                item = QListWidgetItem(s if ok else f"{s}  ({t('no table data', '표 데이터 없음', '无表格数据')})")
                 item.setData(Qt.ItemDataRole.UserRole, s)
                 if ok:
                     item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
@@ -96,7 +99,7 @@ class ImportWizard(QDialog):
                 self.sniffed = importer.sniff_text(text or "")
             else:
                 self.sniffed = importer.sniff(self.path)
-            pl.addWidget(QLabel(t("Delimiter:", "구분자:")))
+            pl.addWidget(QLabel(t("Delimiter:", "구분자:", "分隔符：")))
             self.delim_combo = QComboBox()
             for name, val in DELIM_OPTIONS:
                 self.delim_combo.addItem(name, val)
@@ -104,11 +107,14 @@ class ImportWizard(QDialog):
             self.delim_combo.setCurrentIndex(idx)
             self.delim_combo.currentIndexChanged.connect(self._reparse)
             pl.addWidget(self.delim_combo)
-            pl.addWidget(QLabel(t("Data starts at row:", "데이터 시작 행:")))
+            pl.addWidget(QLabel(t("Data starts at row:", "데이터 시작 행:", "数据起始行：")))
             self.skip_spin = QSpinBox()
             self.skip_spin.setRange(0, 999)
             self.skip_spin.setValue(self.sniffed.skip_rows)
-            self.skip_spin.setToolTip("이 줄부터 숫자 데이터로 해석합니다. 아래 원본 미리보기에서 줄을 클릭해도 됩니다.")
+            self.skip_spin.setToolTip(t(
+                "Interpret data as numeric starting at this row. You can also click a row in the preview.",
+                "이 줄부터 숫자 데이터로 해석합니다. 아래 원본 미리보기에서 줄을 클릭해도 됩니다.",
+                "从此行开始按数值数据解析。也可以在下方预览中点击对应行。"))
             self.skip_spin.valueChanged.connect(self._reparse)
             pl.addWidget(self.skip_spin)
             pl.addStretch(1)
@@ -120,9 +126,13 @@ class ImportWizard(QDialog):
             self.paste_edit.setFont(QFont("Menlo", 11))
             self.paste_edit.setMinimumHeight(130)
             self.paste_edit.setMaximumHeight(180)
-            self.paste_edit.setPlaceholderText(
+            self.paste_edit.setPlaceholderText(t(
+                "Paste here (Ctrl+V) — copy the BE and intensity columns from Excel/Origin.\n"
+                "Header rows are skipped automatically.",
                 "여기에 붙여넣으세요 (⌘V) — 엑셀/오리진에서 BE·강도 두 열을 복사하면 됩니다.\n"
-                "헤더 행이 섞여 있어도 자동으로 건너뜁니다.")
+                "헤더 행이 섞여 있어도 자동으로 건너뜁니다.",
+                "在此粘贴（Ctrl+V）— 从 Excel/Origin 复制 BE 和强度两列即可。\n"
+                "程序会自动跳过表头行。"))
             if self.sniffed.text:
                 self.paste_edit.setPlainText(self.sniffed.text)
             self._paste_timer = QTimer(self)
@@ -136,7 +146,10 @@ class ImportWizard(QDialog):
             self.raw_list.setFont(QFont("Menlo", 11))
             self.raw_list.setMinimumHeight(120)
             self.raw_list.setMaximumHeight(170)
-            self.raw_list.setToolTip("원본 파일 미리보기 — 데이터가 시작되는 줄을 클릭하세요")
+            self.raw_list.setToolTip(t(
+                "Raw file preview — click the row where data starts.",
+                "원본 파일 미리보기 — 데이터가 시작되는 줄을 클릭하세요",
+                "原始文件预览 — 点击数据起始行。"))
             for i, ln in enumerate(self.sniffed.lines[:120]):
                 QListWidgetItem(f"{i:>3} │ {ln[:160]}", self.raw_list)
             self.raw_list.itemClicked.connect(
@@ -147,25 +160,28 @@ class ImportWizard(QDialog):
         self.preview = QTableWidget(0, 0)
         self.preview.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.preview.setFixedHeight(170)
-        layout.addWidget(QLabel(t("Parsed preview (first 12 rows):", "파싱 결과 미리보기 (앞 12행):")))
+        layout.addWidget(QLabel(t("Parsed preview (first 12 rows):", "파싱 결과 미리보기 (앞 12행):", "解析预览（前 12 行）：")))
         layout.addWidget(self.preview)
 
         # --- column mapping ---
-        map_box = QGroupBox(t("2. Select columns", "2. 열 선택"))
+        map_box = QGroupBox(t("2. Select columns", "2. 열 선택", "2. 选择列"))
         ml = QHBoxLayout(map_box)
-        ml.addWidget(QLabel(t("X (energy):", "X (에너지):")))
+        ml.addWidget(QLabel(t("X (energy):", "X (에너지):", "X（能量）：")))
         self.x_combo = QComboBox()
         ml.addWidget(self.x_combo)
-        ml.addWidget(QLabel(t("Y (intensity):", "Y (강도):")))
+        ml.addWidget(QLabel(t("Y (intensity):", "Y (강도):", "Y（强度）：")))
         self.y_combo = QComboBox()
         ml.addWidget(self.y_combo)
-        self.ke_check = QCheckBox(t("X is Kinetic Energy (convert to BE)", "X는 Kinetic Energy (BE로 변환)"))
-        self.ke_check.setToolTip("BE = hν − KE 로 변환합니다 (일함수 무시, 통상 관례)")
+        self.ke_check = QCheckBox(t("X is Kinetic Energy (convert to BE)", "X는 Kinetic Energy (BE로 변환)", "X 是动能（转换为 BE）"))
+        self.ke_check.setToolTip(t(
+            "Convert to BE = hν − KE (work function ignored, as is customary)",
+            "BE = hν − KE 로 변환합니다 (일함수 무시, 통상 관례)",
+            "按 BE = hν − KE 转换（按惯例忽略功函数）"))
         ml.addWidget(self.ke_check)
         self.hv_combo = QComboBox()
         self.hv_combo.addItem("Al Kα 1486.6 eV", importer.AL_KALPHA)
         self.hv_combo.addItem("Mg Kα 1253.6 eV", importer.MG_KALPHA)
-        self.hv_combo.addItem("직접 입력…", None)
+        self.hv_combo.addItem(t("Enter manually…", "직접 입력…", "手动输入…"), None)
         self.hv_spin = QDoubleSpinBox()
         self.hv_spin.setRange(10.0, 20000.0)
         self.hv_spin.setValue(importer.AL_KALPHA)
@@ -183,9 +199,12 @@ class ImportWizard(QDialog):
 
         # --- region name ---
         name_row = QHBoxLayout()
-        name_row.addWidget(QLabel(t("Region name:", "Region 이름:")))
+        name_row.addWidget(QLabel(t("Region name:", "Region 이름:", "区域名称：")))
         self.name_edit = QLineEdit("Pasted data" if self.paste_mode else self.path.stem)
-        self.name_edit.setToolTip("예: 'Ni 2p' 처럼 원소+오비탈로 지으면 정량 패널이 자동 인식합니다")
+        self.name_edit.setToolTip(t(
+            "Use an element and orbital name, e.g. 'Ni 2p', for automatic recognition in Quantify.",
+            "예: 'Ni 2p' 처럼 원소+오비탈로 지으면 정량 패널이 자동 인식합니다",
+            "名称使用元素和轨道，例如“Ni 2p”，定量面板即可自动识别。"))
         name_row.addWidget(self.name_edit)
         layout.addLayout(name_row)
 
@@ -233,8 +252,10 @@ class ImportWizard(QDialog):
         multi = n > 1
         self.name_edit.setEnabled(not multi)
         self.sheet_count_label.setText(
-            f"{n}개 시트 선택됨 — 각 region 이름은 시트명을 사용합니다" if multi
-            else ("시트를 체크하세요" if n == 0 else ""))
+            t(f"{n} sheets selected — each region will use its sheet name",
+              f"{n}개 시트 선택됨 — 각 region 이름은 시트명을 사용합니다",
+              f"已选择 {n} 个工作表 — 每个区域将使用工作表名称") if multi
+            else (t("Select a sheet", "시트를 체크하세요", "请选择工作表") if n == 0 else ""))
 
     def _reparse(self) -> None:
         try:
@@ -266,7 +287,7 @@ class ImportWizard(QDialog):
             self.df = None
             self.preview.setRowCount(1)
             self.preview.setColumnCount(1)
-            self.preview.setItem(0, 0, QTableWidgetItem(f"파싱 실패: {e}"))
+            self.preview.setItem(0, 0, QTableWidgetItem(t("Parse failed: ", "파싱 실패: ", "解析失败：") + str(e)))
             return
         self._fill_preview()
         self._fill_mapping()
@@ -295,7 +316,7 @@ class ImportWizard(QDialog):
 
     def _accept(self) -> None:
         if self.df is None or self.df.shape[1] < 2 or len(self.df) < 4:
-            self.preview.setToolTip("유효한 데이터가 없습니다")
+            self.preview.setToolTip(t("No valid data.", "유효한 데이터가 없습니다", "没有有效数据。"))
             return
         hv = self.hv_combo.currentData()
         mapping = importer.ColumnMapping(
@@ -320,7 +341,10 @@ class ImportWizard(QDialog):
                 name = s if len(sheets) > 1 else (self.name_edit.text().strip() or s)
                 regions.append(importer.to_region(df, m, name=name, source=str(self.path)))
             if not regions:
-                self.preview.setToolTip("선택된 시트에 유효한 데이터가 없습니다")
+                self.preview.setToolTip(t(
+                    "The selected sheet contains no valid data.",
+                    "선택된 시트에 유효한 데이터가 없습니다",
+                    "所选工作表中没有有效数据。"))
                 return
             self.result_regions = regions
             self.result_region = regions[0]

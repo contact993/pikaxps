@@ -21,22 +21,26 @@ class BatchFitDialog(QDialog):
     def __init__(self, template: Region, parent=None):
         super().__init__(parent)
         self.template = template
-        self.setWindowTitle(f"Batch fit — 모델: {template.name}")
+        self.setWindowTitle(t("Batch fit — model: ", "Batch fit — 모델: ", "批量拟合 — 模型：") + template.name)
         self.resize(720, 480)
         self.result_df = None
         self.result_items: list[batch.BatchItem] = []
 
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel(
+        layout.addWidget(QLabel(t(
+            "Apply this region's background and peak model (including constraints) to multiple files.\n"
+            "Files are parsed automatically; use exports with matching column layouts.",
             "현재 region의 백그라운드 설정과 피크 모델(constraint 포함)을 여러 파일에 동일 적용합니다.\n"
-            "파일은 자동 감지로 파싱됩니다 (열 구조가 같은 export 파일에 사용)."))
+            "파일은 자동 감지로 파싱됩니다 (열 구조가 같은 export 파일에 사용).",
+            "将此区域的背景和峰模型（含约束）应用于多个文件。\n"
+            "文件将自动解析；请使用列结构相同的数据导出文件。")))
         row = QHBoxLayout()
         self.file_list = QListWidget()
         row.addWidget(self.file_list, stretch=1)
         col = QVBoxLayout()
-        btn_add = QPushButton("파일 추가…")
+        btn_add = QPushButton(t("Add files…", "파일 추가…", "添加文件…"))
         btn_add.clicked.connect(self._add_files)
-        btn_run = QPushButton("실행")
+        btn_run = QPushButton(t("Run", "실행", "运行"))
         btn_run.clicked.connect(self._run)
         col.addWidget(btn_add)
         col.addWidget(btn_run)
@@ -45,7 +49,7 @@ class BatchFitDialog(QDialog):
         layout.addLayout(row)
         self.table = QTableWidget(0, 0)
         layout.addWidget(self.table, stretch=1)
-        btn_export = QPushButton("결과 CSV 저장…")
+        btn_export = QPushButton(t("Save results CSV…", "결과 CSV 저장…", "保存结果 CSV…"))
         btn_export.clicked.connect(self._export)
         layout.addWidget(btn_export)
 

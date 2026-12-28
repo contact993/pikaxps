@@ -1,8 +1,6 @@
 """Context-sensitive help panel rendering the explanation markdown.
 
-Explanations exist in Korean (explanations/*.md) and English (explanations/en/*.md);
-the active UI language picks which to show, falling back to Korean if an English
-file is missing.
+Explanations are available in Korean, English, and Simplified Chinese.
 """
 from __future__ import annotations
 
@@ -16,21 +14,22 @@ _DIR = Path(__file__).parent.parent / "refdb" / "explanations"
 
 
 def _resolve(fname: str) -> Path:
-    if current_language() == "en":
-        en = _DIR / "en" / fname
-        if en.exists():
-            return en
+    lang = current_language()
+    if lang in {"en", "zh"}:
+        translated = _DIR / lang / fname
+        if translated.exists():
+            return translated
     return _DIR / fname
 
 
 TOPICS = [
-    (t("Backgrounds — Shirley/Tougaard/Linear", "백그라운드 — Shirley/Tougaard/Linear"), "backgrounds.md"),
-    (t("Lineshapes — GL mix / asymmetry", "라인섀입 — GL 믹스·비대칭"), "lineshapes.md"),
-    (t("Constraints — doublet / FWHM link", "Constraint — doublet·FWHM 링크"), "constraints.md"),
-    (t("Satellites — shake-up / plasmon", "Satellite 피크 — shake-up·plasmon"), "satellites.md"),
-    (t("Charge referencing (C 1s 284.8)", "대전 보정 (C 1s 284.8)"), "charge_referencing.md"),
-    (t("Recommended workflow & common errors", "권장 Fitting 절차 & 흔한 오류"), "workflow.md"),
-    (t("Quantification (RSF / atomic %)", "정량 분석 (RSF·atomic %)"), "quantification.md"),
+    (t("Backgrounds — Shirley/Tougaard/Linear", "백그라운드 — Shirley/Tougaard/Linear", "背景 — Shirley/Tougaard/Linear"), "backgrounds.md"),
+    (t("Lineshapes — GL mix / asymmetry", "라인섀입 — GL 믹스·비대칭", "线形 — GL 混合 / 不对称"), "lineshapes.md"),
+    (t("Constraints — doublet / FWHM link", "Constraint — doublet·FWHM 링크", "约束 — 双峰 / FWHM 关联"), "constraints.md"),
+    (t("Satellites — shake-up / plasmon", "Satellite 피크 — shake-up·plasmon", "卫星峰 — shake-up / 等离子激元"), "satellites.md"),
+    (t("Charge referencing (C 1s 284.8)", "대전 보정 (C 1s 284.8)", "电荷校正（C 1s 284.8）"), "charge_referencing.md"),
+    (t("Recommended workflow & common errors", "권장 Fitting 절차 & 흔한 오류", "推荐流程及常见错误"), "workflow.md"),
+    (t("Quantification (RSF / atomic %)", "정량 분석 (RSF·atomic %)", "定量分析（RSF / 原子百分比）"), "quantification.md"),
 ]
 
 CONTEXT_TO_TOPIC = {

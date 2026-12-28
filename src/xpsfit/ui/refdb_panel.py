@@ -17,9 +17,11 @@ from ..refdb import guess_element_orbital  # re-export (quantify_panel imports f
 
 
 def _note(d: dict) -> str:
-    """Localized note: English if the UI is English and a note_en exists, else Korean."""
+    """Localized note: choose the matching language-specific note, then fall back."""
     if current_language() == "en" and d.get("notes_en"):
         return d["notes_en"]
+    if current_language() == "zh":
+        return d.get("notes_zh") or d.get("notes_en", "")
     return d.get("notes_ko", "")
 
 
@@ -41,7 +43,7 @@ class RefDbPanel(QWidget):
         self.element_combo.currentIndexChanged.connect(self._fill_states)
         row.addWidget(self.element_combo)
         self.search = QLineEdit()
-        self.search.setPlaceholderText(t("Search states (e.g. oxide)", "상태 검색 (예: oxide)"))
+        self.search.setPlaceholderText(t("Search states (e.g. oxide)", "상태 검색 (예: oxide)", "搜索状态（例如氧化物）"))
         self.search.textChanged.connect(self._fill_states)
         row.addWidget(self.search)
         layout.addLayout(row)
@@ -50,7 +52,7 @@ class RefDbPanel(QWidget):
             "BE values are <b>literature references</b> — hover a state to see its source. "
             "Verify against the cited source before publication.",
             "BE 값은 <b>문헌 레퍼런스</b>입니다 — 각 상태에 마우스를 올리면 출처가 표시됩니다. "
-            "출판 전 인용 원문으로 확인하세요."))
+            "출판 전 인용 원문으로 확인하세요.", "BE 值为<b>文献参考值</b> — 将鼠标悬停在状态上可查看来源。发表前请核对引用的原始文献。"))
         src.setWordWrap(True)
         src.setProperty("class", "subtle")
         layout.addWidget(src)
@@ -61,7 +63,7 @@ class RefDbPanel(QWidget):
         layout.addWidget(self.info)
 
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels([t("Chemical state", "화학 상태"), "BE (eV)"])
+        self.tree.setHeaderLabels([t("Chemical state", "화학 상태", "化学状态"), "BE (eV)"])
         self.tree.setRootIsDecorated(False)
         self.tree.setAlternatingRowColors(True)
         self.tree.setUniformRowHeights(True)
@@ -78,34 +80,34 @@ class RefDbPanel(QWidget):
         layout.addWidget(self.ref_label)
 
         btns = QHBoxLayout()
-        self.btn_guide = QPushButton(t("Show guide lines", "가이드선 표시"))
+        self.btn_guide = QPushButton(t("Show guide lines", "가이드선 표시", "显示参考线"))
         self.btn_guide.setToolTip(t("Mark the selected states' BE positions on the plot as dashed lines",
-                                    "선택한 상태들의 BE 위치를 플롯에 점선으로 표시"))
+                                    "선택한 상태들의 BE 위치를 플롯에 점선으로 표시", "在图中用虚线标记所选状态的 BE 位置"))
         self.btn_guide.clicked.connect(self._show_guides)
-        self.btn_clear = QPushButton(t("Clear", "지우기"))
+        self.btn_clear = QPushButton(t("Clear", "지우기", "清除"))
         self.btn_clear.clicked.connect(self.guidesCleared.emit)
         btns.addWidget(self.btn_guide)
         btns.addWidget(self.btn_clear)
         layout.addLayout(btns)
 
         btns_user = QHBoxLayout()
-        self.btn_add_state = QPushButton(t("＋ My reference", "＋ 내 레퍼런스"))
+        self.btn_add_state = QPushButton(t("＋ My reference", "＋ 내 레퍼런스", "＋ 我的参考值"))
         self.btn_add_state.setToolTip(t(
             "Add a binding energy/range/source from a reference you use.\n"
             "Same name as a built-in entry overrides it (★).\n"
             "Saved to ~/.xpsfit/user_refdb.json — kept across updates.",
             "직접 참고하는 문헌의 BE/범위/출처를 DB에 추가합니다.\n"
             "내장 항목과 같은 이름이면 내 값으로 덮어씁니다 (★).\n"
-            "저장: ~/.xpsfit/user_refdb.json — 앱 업데이트에도 유지"))
+            "저장: ~/.xpsfit/user_refdb.json — 앱 업데이트에도 유지", "添加您使用的文献中的结合能、范围和来源。\n与内置条目名称相同的条目会覆盖它（★）。\n保存到 ~/.xpsfit/user_refdb.json — 更新后继续保留。"))
         self.btn_add_state.clicked.connect(lambda: self._edit_state(new=True))
-        self.btn_edit_state = QPushButton(t("✎ Edit", "✎ 수정"))
+        self.btn_edit_state = QPushButton(t("✎ Edit", "✎ 수정", "✎ 编辑"))
         self.btn_edit_state.setToolTip(t("Edit the selected state with your own value (overlay; built-in DB kept)",
-                                         "선택한 상태를 내 값으로 수정해 저장 (내장 DB는 그대로, 오버레이로 덮음)"))
+                                         "선택한 상태를 내 값으로 수정해 저장 (내장 DB는 그대로, 오버레이로 덮음)", "使用自定义值编辑所选状态（覆盖显示；保留内置数据库）"))
         self.btn_edit_state.clicked.connect(lambda: self._edit_state(new=False))
         self.btn_del_state = QPushButton("🗑")
         self.btn_del_state.setFixedWidth(40)
         self.btn_del_state.setToolTip(t("Delete the selected ★ (user) entry — a built-in one is restored if it exists",
-                                        "선택한 ★(사용자) 항목 삭제 — 내장 항목이 있으면 복원됩니다"))
+                                        "선택한 ★(사용자) 항목 삭제 — 내장 항목이 있으면 복원됩니다", "删除选中的 ★（用户）条目；若存在内置条目则会恢复"))
         self.btn_del_state.clicked.connect(self._delete_state)
         btns_user.addWidget(self.btn_add_state)
         btns_user.addWidget(self.btn_edit_state)
@@ -113,13 +115,13 @@ class RefDbPanel(QWidget):
         layout.addLayout(btns_user)
 
         btns2 = QHBoxLayout()
-        self.btn_peak = QPushButton(t("Insert peak", "피크 삽입"))
+        self.btn_peak = QPushButton(t("Insert peak", "피크 삽입", "插入峰"))
         self.btn_peak.setToolTip(t("Insert a single peak at the selected state's BE (center bounded to the literature range)",
-                                   "선택한 상태의 BE에 단일 피크 삽입 (center는 문헌 범위로 제한)"))
+                                   "선택한 상태의 BE에 단일 피크 삽입 (center는 문헌 범위로 제한)", "在所选状态的 BE 处插入单峰（中心受文献范围限制）"))
         self.btn_peak.clicked.connect(self._insert_single)
-        self.btn_doublet = QPushButton(t("Insert doublet", "Doublet 삽입"))
+        self.btn_doublet = QPushButton(t("Insert doublet", "Doublet 삽입", "插入双峰"))
         self.btn_doublet.setToolTip(t("Insert the spin-orbit pair with splitting / area-ratio / FWHM constraints",
-                                      "spin-orbit 짝 피크를 splitting/면적비/FWHM constraint와 함께 삽입"))
+                                      "spin-orbit 짝 피크를 splitting/면적비/FWHM constraint와 함께 삽입", "插入带分裂、面积比和 FWHM约束的自旋轨道双峰"))
         self.btn_doublet.clicked.connect(self._insert_doublet)
         btns2.addWidget(self.btn_peak)
         btns2.addWidget(self.btn_doublet)
@@ -128,12 +130,13 @@ class RefDbPanel(QWidget):
         rec_row = QHBoxLayout()
         self.recipe_combo = QComboBox()
         for r in refdb.load_recipes():
-            self.recipe_combo.addItem(r["name"], r)
+            name = r.get("name_zh") if current_language() == "zh" else None
+            self.recipe_combo.addItem(name or r["name"], r)
         self.recipe_combo.currentIndexChanged.connect(self._recipe_info)
         rec_row.addWidget(self.recipe_combo, stretch=1)
-        self.btn_recipe = QPushButton(t("Insert recipe", "Recipe 삽입"))
+        self.btn_recipe = QPushButton(t("Insert recipe", "Recipe 삽입", "插入配方"))
         self.btn_recipe.setToolTip(t("Insert a literature-based multi-peak set with constraints in one click",
-                                     "문헌 기반 멀티피크 세트를 constraint와 함께 한 번에 삽입"))
+                                     "문헌 기반 멀티피크 세트를 constraint와 함께 한 번에 삽입", "一键插入带约束的文献多峰组合"))
         self.btn_recipe.clicked.connect(self._insert_recipe)
         rec_row.addWidget(self.btn_recipe)
         layout.addLayout(rec_row)
@@ -201,12 +204,15 @@ class RefDbPanel(QWidget):
             item = QTreeWidgetItem([display, f"{st['be_eV']:.1f}"])
             tip = []
             if st.get("user"):
-                tip.append(t("★ user entry (~/.xpsfit/user_refdb.json)", "★ 사용자 항목 (~/.xpsfit/user_refdb.json)"))
+                tip.append(t("★ user entry (~/.xpsfit/user_refdb.json)", "★ 사용자 항목 (~/.xpsfit/user_refdb.json)", "★ 用户条目（~/.xpsfit/user_refdb.json）"))
             if "range" in st:
                 tip.append(t(f"Literature range: {st['range'][0]}–{st['range'][1]} eV",
-                             f"문헌 범위: {st['range'][0]}–{st['range'][1]} eV"))
+                             f"문헌 범위: {st['range'][0]}–{st['range'][1]} eV",
+                             f"文献范围：{st['range'][0]}–{st['range'][1]} eV"))
             if st.get("lineshape_hint"):
-                tip.append(t(f"Lineshape: {st['lineshape_hint']}", f"라인섀입: {st['lineshape_hint']}"))
+                tip.append(t(f"Lineshape: {st['lineshape_hint']}",
+                             f"라인섀입: {st['lineshape_hint']}",
+                             f"线形：{st['lineshape_hint']}"))
             if _note(st):
                 tip.append(_note(st))
             tip.append(refdb.reference_text(st["ref"]))
@@ -221,7 +227,7 @@ class RefDbPanel(QWidget):
     def _selection_changed(self) -> None:
         states = self._selected_states()
         if states:
-            self.ref_label.setText("출처: " + refdb.reference_text(states[0]["ref"]))
+            self.ref_label.setText(t("Source: ", "출처: ", "来源：") + refdb.reference_text(states[0]["ref"]))
 
     # ---------- user DB editing ----------
 
@@ -232,25 +238,31 @@ class RefDbPanel(QWidget):
         if not new:
             sel = self._selected_states()
             if not sel:
-                self.ref_label.setText("수정할 상태를 먼저 선택하세요.")
+                self.ref_label.setText(t("Select a state to edit first.", "수정할 상태를 먼저 선택하세요.", "请先选择要编辑的化学态。"))
                 return
             state = sel[0]
         dlg = StateEditorDialog(element=el, orbital=orb, state=state, parent=self)
         if dlg.exec() == StateEditorDialog.DialogCode.Accepted and dlg.saved_key:
             self._rebuild_elements(select=dlg.saved_key)
             self._fill_states()
-            self.ref_label.setText("저장됨 — ★ 표시된 항목이 내 레퍼런스입니다.")
+            self.ref_label.setText(t("Saved — your reference is marked ★.",
+                                     "저장됨 — ★ 표시된 항목이 내 레퍼런스입니다.",
+                                     "已保存 — 您的参考值以 ★ 标记。"))
 
     def _delete_state(self) -> None:
         sel = self._selected_states()
         if not sel or not sel[0].get("user"):
-            self.ref_label.setText("★(사용자) 항목을 선택해야 삭제할 수 있습니다 — 내장 항목은 삭제 불가.")
+            self.ref_label.setText(t("Select a ★ user entry to delete; built-in entries cannot be deleted.",
+                                     "★(사용자) 항목을 선택해야 삭제할 수 있습니다 — 내장 항목은 삭제 불가.",
+                                     "请选择带 ★ 的用户条目进行删除；内置条目不可删除。"))
             return
         el, orb, _ = self.current_orbital()
         if refdb.delete_user_state(el, orb, sel[0]["state"]):
             self._rebuild_elements(select=(el, orb))
             self._fill_states()
-            self.ref_label.setText("삭제됨 — 같은 이름의 내장 항목이 있으면 복원됐습니다.")
+            self.ref_label.setText(t("Deleted — a built-in entry with the same name was restored, if present.",
+                                     "삭제됨 — 같은 이름의 내장 항목이 있으면 복원됐습니다.",
+                                     "已删除 — 如存在同名内置条目，现已恢复。"))
 
     # ---------- actions ----------
 
@@ -279,7 +291,9 @@ class RefDbPanel(QWidget):
             return
         el, orb, info = self.current_orbital()
         if not info.get("spin_orbit_splitting_eV"):
-            self.ref_label.setText("이 오비탈(s)은 doublet이 없습니다 — '피크 삽입'을 사용하세요.")
+            self.ref_label.setText(t("This s orbital has no doublet; use 'Insert peak'.",
+                                     "이 오비탈(s)은 doublet이 없습니다 — '피크 삽입'을 사용하세요.",
+                                     "此 s 轨道不存在双峰，请使用“插入峰”。"))
             return
         peaks: list[Peak] = []
         offset = self.index_offset_provider()
@@ -295,8 +309,9 @@ class RefDbPanel(QWidget):
         r = self.recipe_combo.currentData()
         if r:
             desc = (r.get("description_en") if current_language() == "en" and r.get("description_en")
+                    else r.get("description_zh") if current_language() == "zh" and r.get("description_zh")
                     else r.get("description_ko", ""))
-            self.recipe_info.setText(f"{desc}\n{t('Source', '출처')}: {refdb.reference_text(r['ref'])}")
+            self.recipe_info.setText(f"{desc}\n{t('Source', '출처', "来源")}: {refdb.reference_text(r['ref'])}")
 
     def _insert_recipe(self) -> None:
         r = self.recipe_combo.currentData()
