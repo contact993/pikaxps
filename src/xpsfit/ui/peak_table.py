@@ -31,10 +31,13 @@ class ConstraintDialog(QDialog):
         self.setWindowTitle(f"Peak {peak_index} constraints — {peak.label or 'unnamed'}")
         self.peak = peak
         layout = QVBoxLayout(self)
-        hint = QLabel(
+        hint = QLabel(t(
+            f"This peak's index is <b>p{peak_index}</b>. Reference other peaks with expressions such as "
+            f"<code>p0_center + 1.18</code>, <code>p0_area * 0.5</code>, or <code>p0_fwhm</code>.",
             f"이 피크의 번호는 <b>p{peak_index}</b>. 다른 피크 참조 예: "
-            f"<code>p0_center + 1.18</code>, <code>p0_area * 0.5</code>, <code>p0_fwhm</code>"
-        )
+            f"<code>p0_center + 1.18</code>, <code>p0_area * 0.5</code>, <code>p0_fwhm</code>",
+            f"此峰的编号为 <b>p{peak_index}</b>。引用其他峰的表达式示例："
+            f"<code>p0_center + 1.18</code>、<code>p0_area * 0.5</code>、<code>p0_fwhm</code>。"))
         hint.setWordWrap(True)
         layout.addWidget(hint)
         self.editors: dict[str, dict] = {}
@@ -49,7 +52,7 @@ class ConstraintDialog(QDialog):
             lo = QLineEdit("" if not math.isfinite(spec.min) else f"{spec.min:.4g}")
             hi = QLineEdit("" if not math.isfinite(spec.max) else f"{spec.max:.4g}")
             expr = QLineEdit(spec.expr or "")
-            expr.setPlaceholderText("예: p0_fwhm")
+            expr.setPlaceholderText(t("e.g. p0_fwhm", "예: p0_fwhm", "例如：p0_fwhm"))
             grid.addWidget(QLabel(label), row, 0)
             for col, w in enumerate((value, vary, lo, hi, expr), start=1):
                 grid.addWidget(w, row, col)
@@ -83,10 +86,14 @@ class DoubletParamsDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Doublet 파라미터")
+        self.setWindowTitle(t("Doublet parameters", "Doublet 파라미터", "双峰参数"))
         form = QFormLayout(self)
-        hint = QLabel("Region 이름에서 원소/오비탈을 인식하지 못해 직접 입력합니다.\n"
-                      "(이름을 'Ir 4f'처럼 지으면 다음부터 자동입니다)")
+        hint = QLabel(t(
+            "The element/orbital could not be recognized from the region name; enter it manually.\n"
+            "(Use a name like 'Ir 4f' for automatic recognition next time.)",
+            "Region 이름에서 원소/오비탈을 인식하지 못해 직접 입력합니다.\n"
+            "(이름을 'Ir 4f'처럼 지으면 다음부터 자동입니다)",
+            "无法从区域名称识别元素/轨道，请手动输入。\n（将区域命名为“Ir 4f”之类的格式，下次即可自动识别。）"))
         hint.setWordWrap(True)
         form.addRow(hint)
         self.split_spin = QDoubleSpinBox()
@@ -98,7 +105,9 @@ class DoubletParamsDialog(QDialog):
         self.ratio_combo = QComboBox()
         self.ratio_combo.setEditable(True)
         self.ratio_combo.addItems(["2:1", "3:2", "4:3"])
-        form.addRow("면적비 (p 2:1 · d 3:2 · f 4:3):", self.ratio_combo)
+        form.addRow(t("Area ratio (p 2:1 · d 3:2 · f 4:3):",
+                      "면적비 (p 2:1 · d 3:2 · f 4:3):",
+                      "面积比（p 2:1 · d 3:2 · f 4:3）："), self.ratio_combo)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                    | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
@@ -111,23 +120,31 @@ class SatelliteDialog(QDialog):
 
     def __init__(self, others: list, default_delta: float = 6.0, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Satellite 지정")
+        self.setWindowTitle(t("Set satellite", "Satellite 지정", "设置卫星峰"))
         form = QFormLayout(self)
-        hint = QLabel("Satellite(shake-up 등)는 주피크보다 높은 BE에 나타나는 넓고 약한 피크입니다.\n"
-                      "위치를 주피크에 묶고, 정량 시 면적을 주피크 화학종에 합산합니다.\n"
-                      "전형적 Δ: Cu(II) ~8.5 · Ni(II) ~6.1 · Co(II) ~6.3 · π-π*(sp² C) ~6.6 eV")
+        hint = QLabel(t(
+            "A satellite (e.g. shake-up) is a broad, weak peak at higher BE than its parent.\n"
+            "Its position is linked to the parent, and its area is included with the parent species for quantification.\n"
+            "Typical Δ: Cu(II) ~8.5 · Ni(II) ~6.1 · Co(II) ~6.3 · π-π*(sp² C) ~6.6 eV",
+            "Satellite(shake-up 등)는 주피크보다 높은 BE에 나타나는 넓고 약한 피크입니다.\n"
+            "위치를 주피크에 묶고, 정량 시 면적을 주피크 화학종에 합산합니다.\n"
+            "전형적 Δ: Cu(II) ~8.5 · Ni(II) ~6.1 · Co(II) ~6.3 · π-π*(sp² C) ~6.6 eV",
+            "卫星峰（如 shake-up）是出现在主峰较高结合能一侧的宽而弱的峰。\n"
+            "其位置与主峰关联，定量时面积计入主峰所属化学态。\n"
+            "典型 Δ：Cu(II) ~8.5 · Ni(II) ~6.1 · Co(II) ~6.3 · π-π*(sp² C) ~6.6 eV"))
         hint.setWordWrap(True)
         form.addRow(hint)
         self.parent_combo = QComboBox()
         for j, q in others:
             self.parent_combo.addItem(f"{q.label or f'Peak {j + 1}'}  ({q.center.value:.2f} eV)", j)
-        form.addRow("주피크:", self.parent_combo)
+        form.addRow(t("Parent peak:", "주피크:", "主峰："), self.parent_combo)
         self.delta_spin = QDoubleSpinBox()
         self.delta_spin.setRange(0.5, 20.0)
         self.delta_spin.setDecimals(2)
         self.delta_spin.setValue(default_delta)
         self.delta_spin.setSuffix(" eV")
-        form.addRow("주피크로부터 Δ (+고BE):", self.delta_spin)
+        form.addRow(t("Δ from parent (+higher BE):", "주피크로부터 Δ (+고BE):",
+                      "相对主峰的 Δ（+ 表示更高结合能）："), self.delta_spin)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                    | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
@@ -141,7 +158,11 @@ class PeakTable(QWidget):
 
     HEADERS = [t("Type", "종류", "类型"), "📌", t("Label", "이름", "名称"), "Shape", "Center", "FWHM",
                "Area", "Area %", "%L-G", "Asym", t("Link", "링크", "链接"), ""]
-    KIND_LABEL = {"single": t("Single", "단일", "单峰"), "doublet_main": "Doublet", "satellite": "Satellite"}
+    KIND_LABEL = {
+        "single": t("Single", "단일", "单峰"),
+        "doublet_main": t("Doublet", "Doublet", "双峰"),
+        "satellite": t("Satellite", "Satellite", "卫星峰"),
+    }
     COL_TYPE, COL_PIN, COL_LABEL, COL_SHAPE, COL_CENTER, COL_FWHM, COL_AREA = 0, 1, 2, 3, 4, 5, 6
     COL_FRAC, COL_MIX, COL_ASYM, COL_LINK = 7, 8, 9, 10
 
@@ -155,9 +176,12 @@ class PeakTable(QWidget):
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(self.COL_LABEL, QHeaderView.ResizeMode.Stretch)
         self.table.horizontalHeader().setMinimumSectionSize(40)
-        self.table.horizontalHeaderItem(self.COL_PIN).setToolTip(
+        self.table.horizontalHeaderItem(self.COL_PIN).setToolTip(t(
+            "📌 Pin: exclude all parameters of this peak from fitting.\n"
+            "Right-click a row to fix only its position.",
             "📌 고정: 체크하면 이 피크의 모든 파라미터가 fitting에서 제외됩니다\n"
-            "(한 피크를 잡아두고 나머지만 최적화). 위치만 고정하려면 행을 우클릭하세요.")
+            "(한 피크를 잡아두고 나머지만 최적화). 위치만 고정하려면 행을 우클릭하세요.",
+            "📌 固定：勾选后，此峰的所有参数都不参与拟合。\n右键单击行可仅固定峰位。"))
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._context_menu)
         self.table.verticalHeader().setVisible(True)
@@ -218,15 +242,21 @@ class PeakTable(QWidget):
         if ctx is None:
             self.btn_add_doublet.setEnabled(False)
             self.btn_add_doublet.setText("＋ Doublet")
-            self.btn_add_doublet.setStatusTip(
-                "Region 이름을 'Ir 4f'처럼 지으면 해당 오비탈의 doublet 추가가 활성화됩니다")
+            self.btn_add_doublet.setStatusTip(t(
+                "Name the region like 'Ir 4f' to enable adding that orbital's doublet.",
+                "Region 이름을 'Ir 4f'처럼 지으면 해당 오비탈의 doublet 추가가 활성화됩니다",
+                "将区域命名为“Ir 4f”之类的格式，即可启用该轨道的双峰添加功能。"))
         else:
             el, orb, info = ctx
             self.btn_add_doublet.setEnabled(True)
             self.btn_add_doublet.setText(f"＋ {el} {orb} Doublet")
-            self.btn_add_doublet.setStatusTip(
+            self.btn_add_doublet.setStatusTip(t(
+                f"＋ Doublet: add the {el} {orb} pair — spacing {info['spin_orbit_splitting_eV']} eV, "
+                f"area ratio {info['doublet_area_ratio']}, linked FWHM.",
                 f"＋ Doublet: {el} {orb} 짝 추가 — 간격 {info['spin_orbit_splitting_eV']} eV · "
-                f"면적비 {info['doublet_area_ratio']} · FWHM 링크 자동 고정")
+                f"면적비 {info['doublet_area_ratio']} · FWHM 링크 자동 고정",
+                f"＋ 双峰：添加 {el} {orb} 配对峰 — 间距 {info['spin_orbit_splitting_eV']} eV，"
+                f"面积比 {info['doublet_area_ratio']}，自动关联 FWHM。"))
         self.refresh()
 
     def _doublet_context(self):
@@ -278,9 +308,13 @@ class PeakTable(QWidget):
                 self._set_item(i, self.COL_MIX, f"{p.mix.value:.0f}", editable=p.mix.expr is None,
                                tooltip="0 = Gaussian, 100 = Lorentzian")
                 self._set_item(i, self.COL_ASYM, f"{p.asym.value:.2f}", editable=p.asym.expr is None,
-                               tooltip="GL_TAIL: 지수꼬리 길이(eV) / DONIACH: α")
+                               tooltip=t("GL_TAIL: exponential tail length (eV) / DONIACH: α",
+                                         "GL_TAIL: 지수꼬리 길이(eV) / DONIACH: α",
+                                         "GL_TAIL：指数尾长度（eV）/ DONIACH：α"))
                 btn = QPushButton("🔗" if self._has_constraint(p) else "…")
-                btn.setToolTip("값 고정 / 범위 / 다른 피크와의 관계식 설정")
+                btn.setToolTip(t("Set fixed values, bounds, or relations to other peaks.",
+                                 "값 고정 / 범위 / 다른 피크와의 관계식 설정",
+                                 "设置固定值、范围或与其他峰的关系式。"))
                 btn.setFixedWidth(40)
                 btn.clicked.connect(lambda _=False, row=i: self._open_constraints(row))
                 self.table.setCellWidget(i, self.COL_LINK, btn)
@@ -292,15 +326,28 @@ class PeakTable(QWidget):
         if p.kind == "doublet_partner":
             combo.addItem(t("└ partner", "└ 짝", "└ 配对峰"))
             combo.setEnabled(False)
-            combo.setToolTip("Doublet 짝 — 간격·면적비·FWHM이 주피크에 묶여 있습니다.\n"
-                             "풀려면 주피크를 '단일'로 바꾸거나 🔓 Free를 쓰세요.")
+            combo.setToolTip(t(
+                "Doublet partner — spacing, area ratio, and FWHM are linked to the parent.\n"
+                "Change the parent to Single or use 🔓 Free to release it.",
+                "Doublet 짝 — 간격·면적비·FWHM이 주피크에 묶여 있습니다.\n"
+                "풀려면 주피크를 '단일'로 바꾸거나 🔓 Free를 쓰세요.",
+                "双峰配对峰 — 间距、面积比和 FWHM 均与主峰关联。\n"
+                "将主峰改为“单峰”或使用 🔓 释放约束。"))
         else:
-            combo.addItems([t("Single", "단일", "单峰"), "Doublet", "Satellite"])
-            combo.setCurrentText(self.KIND_LABEL.get(p.kind, "단일"))
-            combo.setToolTip("이 피크의 역할:\n"
-                             "· Doublet — spin-orbit 짝을 자동 생성 (간격·면적비·FWHM 고정)\n"
-                             "· Satellite — 주피크에 위치를 묶고, 정량 시 면적을 주피크 화학종에 합산\n"
-                             "· 단일 — 구속 없는 일반 피크")
+            combo.addItems([self.KIND_LABEL["single"], self.KIND_LABEL["doublet_main"],
+                            self.KIND_LABEL["satellite"]])
+            combo.setCurrentText(self.KIND_LABEL.get(p.kind, self.KIND_LABEL["single"]))
+            combo.setToolTip(t(
+                "Peak type:\n· Doublet — create a spin-orbit pair with linked spacing, area ratio, and FWHM.\n"
+                "· Satellite — link its position to a parent and include its area with that species.\n"
+                "· Single — ordinary unconstrained peak.",
+                "이 피크의 역할:\n"
+                "· Doublet — spin-orbit 짝을 자동 생성 (간격·면적비·FWHM 고정)\n"
+                "· Satellite — 주피크에 위치를 묶고, 정량 시 면적을 주피크 화학종에 합산\n"
+                "· 단일 — 구속 없는 일반 피크",
+                "峰类型：\n· 双峰 — 自动创建自旋轨道配对峰（固定间距、面积比并关联 FWHM）。\n"
+                "· 卫星峰 — 峰位关联到主峰，定量时面积计入主峰所属化学态。\n"
+                "· 单峰 — 普通的不受约束峰。"))
             combo.currentTextChanged.connect(lambda t, r=row: self._type_changed(r, t))
         self.table.setCellWidget(row, 0, combo)
 
@@ -309,12 +356,18 @@ class PeakTable(QWidget):
         if p.kind == "doublet_partner":
             item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled)
             item.setText("·")
-            item.setToolTip("doublet 짝은 주피크를 따라갑니다 — 주피크를 📌 하세요")
+            item.setToolTip(t(
+                "The doublet partner follows the parent — pin the parent to keep it fixed.",
+                "doublet 짝은 주피크를 따라갑니다 — 주피크를 📌 하세요",
+                "双峰配对峰会跟随主峰 — 若要固定，请固定主峰。"))
         else:
             item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled
                           | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked if p.pinned else Qt.CheckState.Unchecked)
-            item.setToolTip("체크 = 이 피크 전체 고정 (나머지만 최적화)\n위치만 고정: 행 우클릭")
+            item.setToolTip(t(
+                "Check to pin this entire peak while optimizing the others.\nRight-click the row to fix only its position.",
+                "체크 = 이 피크 전체 고정 (나머지만 최적화)\n위치만 고정: 행 우클릭",
+                "勾选可固定整个峰并仅优化其他峰。\n右键单击行可仅固定峰位。"))
         self.table.setItem(row, self.COL_PIN, item)
 
     def _context_menu(self, pos) -> None:
@@ -326,26 +379,42 @@ class PeakTable(QWidget):
         name = p.label or f"Peak {row + 1}"
         menu = QMenu(self)
         if p.kind != "doublet_partner":
-            act_pin = menu.addAction(("📌 전체 고정 해제" if p.pinned else "📌 전체 고정") + f" — {name}")
+            act_pin = menu.addAction(
+                t("📌 Unpin entire peak", "📌 전체 고정 해제", "📌 取消固定整个峰")
+                if p.pinned else
+                t("📌 Pin entire peak", "📌 전체 고정", "📌 固定整个峰")
+            + f" — {name}")
             pos_fixed = (not p.center.vary) and p.center.expr is None
-            act_pos = menu.addAction("🔒 위치 고정 해제" if pos_fixed else
-                                     "🔒 위치만 고정 (면적·폭은 최적화)")
+            act_pos = menu.addAction(
+                t("🔒 Unfix position", "🔒 위치 고정 해제", "🔒 取消固定峰位") if pos_fixed else
+                t("🔒 Fix position only (optimize area and width)",
+                  "🔒 위치만 고정 (면적·폭은 최적화)", "🔒 仅固定峰位（优化面积和峰宽）"))
         else:
             act_pin = act_pos = None
-        act_free = menu.addAction("🔓 모든 구속 해제 (Free)")
+        act_free = menu.addAction(t("🔓 Release all constraints (Free)",
+                                    "🔓 모든 구속 해제 (Free)", "🔓 释放所有约束"))
         chosen = menu.exec(self.table.viewport().mapToGlobal(pos))
         if chosen is None:
             return
         if chosen is act_pin:
             p.pinned = not p.pinned
-            self._status(f"📌 {name}: {'고정됨' if p.pinned else '고정 해제'}")
+            self._status(f"📌 {name}: " + (
+                t("pinned", "고정됨", "已固定") if p.pinned else
+                t("unpinned", "고정 해제", "已取消固定")))
         elif chosen is act_pos:
             if p.center.expr is not None:
-                self._status(f"{name}: 위치가 관계식으로 묶여 있습니다 — 🔗에서 관계식을 지우세요")
+                self._status(t(
+                    f"{name}: position is linked by an expression — remove it with 🔗.",
+                    f"{name}: 위치가 관계식으로 묶여 있습니다 — 🔗에서 관계식을 지우세요",
+                    f"{name}：峰位由关系式关联 — 请点击 🔗 移除关系式。"))
                 return
             p.center.vary = not p.center.vary
-            self._status(f"🔒 {name}: 위치 {p.center.value:.2f} eV "
-                         f"{'고정 해제' if p.center.vary else '고정 — 면적·FWHM은 계속 최적화됩니다'}")
+            state = (t("unfixed", "고정 해제", "已取消固定") if p.center.vary else
+                     t("fixed — area and FWHM remain optimizable",
+                       "고정 — 면적·FWHM은 계속 최적화됩니다", "已固定 — 面积和 FWHM 仍可优化"))
+            self._status(t(f"🔒 {name}: position {p.center.value:.2f} eV {state}",
+                           f"🔒 {name}: 위치 {p.center.value:.2f} eV {state}",
+                           f"🔒 {name}：峰位 {p.center.value:.2f} eV {state}"))
         elif chosen is act_free:
             self.table.setCurrentCell(row, self.COL_LABEL)
             self._free_peak()
@@ -373,12 +442,12 @@ class PeakTable(QWidget):
         if self._updating or self.region is None or row >= len(self.region.peaks):
             return
         p = self.region.peaks[row]
-        current = self.KIND_LABEL.get(p.kind, "단일")
+        current = self.KIND_LABEL.get(p.kind, self.KIND_LABEL["single"])
         if text == current:
             return
-        if text == "Doublet":
+        if text == self.KIND_LABEL["doublet_main"]:
             self._convert_to_doublet(row)
-        elif text == "Satellite":
+        elif text == self.KIND_LABEL["satellite"]:
             self._convert_to_satellite(row)
         else:
             self._convert_to_single(row)
@@ -391,11 +460,15 @@ class PeakTable(QWidget):
             if j is not None:
                 del self.region.peaks[j]
                 _refdb.reindex_exprs_after_delete(self.region.peaks, j)
-            self._status(f"{p.label or f'Peak {row + 1}'}: doublet 해제 — 짝 피크를 제거했습니다")
+            self._status(t(f"{p.label or f'Peak {row + 1}'}: doublet released — partner peak removed.",
+                           f"{p.label or f'Peak {row + 1}'}: doublet 해제 — 짝 피크를 제거했습니다",
+                           f"{p.label or f'Peak {row + 1}'}：已解除双峰约束 — 配对峰已删除。"))
         elif p.kind == "satellite":
             p.center.expr = None
             p.center.vary = True
-            self._status(f"{p.label or f'Peak {row + 1}'}: satellite 해제 — 위치 구속을 풀었습니다")
+            self._status(t(f"{p.label or f'Peak {row + 1}'}: satellite released — position constraint removed.",
+                           f"{p.label or f'Peak {row + 1}'}: satellite 해제 — 위치 구속을 풀었습니다",
+                           f"{p.label or f'Peak {row + 1}'}：已解除卫星峰设置 — 峰位约束已移除。"))
         p.kind = "single"
         self._fix_orphan_kinds()
         self.modelChanged.emit()
@@ -425,7 +498,7 @@ class PeakTable(QWidget):
         factor = _refdb.ratio_factor(ratio_text)
         partner = Peak.create(center=p.center.value + split, area=p.area.value * factor,
                               fwhm=p.fwhm.value, mix=p.mix.value,
-                              label=f"{p.label or f'Peak {row + 1}'} 짝")
+                              label=f"{p.label or f'Peak {row + 1}'} {t('partner', '짝', '配对峰')}")
         partner.kind = "doublet_partner"
         partner.center = ParamSpec(value=p.center.value + split,
                                    expr=f"p{row}_center + {split:g}")
@@ -436,8 +509,13 @@ class PeakTable(QWidget):
         p.kind = "doublet_main"
         self.region.peaks.append(partner)
         self.modelChanged.emit()
-        self._status(f"{p.label or f'Peak {row + 1}'} → Doublet: 짝 생성 "
-                     f"(간격 {split:g} eV · 면적비 {ratio_text} · FWHM 링크)")
+        self._status(t(
+            f"{p.label or f'Peak {row + 1}'} → Doublet: partner created "
+            f"(spacing {split:g} eV · area ratio {ratio_text} · linked FWHM)",
+            f"{p.label or f'Peak {row + 1}'} → Doublet: 짝 생성 "
+            f"(간격 {split:g} eV · 면적비 {ratio_text} · FWHM 링크)",
+            f"{p.label or f'Peak {row + 1}'} → 双峰：已创建配对峰"
+            f"（间距 {split:g} eV · 面积比 {ratio_text} · 已关联 FWHM）"))
 
     def _convert_to_satellite(self, row: int, parent: int | None = None,
                               delta: float | None = None) -> None:
@@ -451,7 +529,9 @@ class PeakTable(QWidget):
         if parent is None:
             others = [(j, q) for j, q in enumerate(self.region.peaks) if j != row]
             if not others:
-                self._status("Satellite로 지정하려면 주피크가 따로 있어야 합니다")
+                self._status(t("A separate parent peak is required to set a satellite.",
+                               "Satellite로 지정하려면 주피크가 따로 있어야 합니다",
+                               "设置卫星峰需要另一个独立的主峰。"))
                 self.refresh()
                 return
             dlg = SatelliteDialog(others, default_delta=6.0, parent=self)
@@ -469,8 +549,13 @@ class PeakTable(QWidget):
         if not p.label or p.label.startswith("Peak"):
             p.label = f"{parent_peak.label or f'Peak {parent + 1}'} satellite"
         self.modelChanged.emit()
-        self._status(f"{p.label}: satellite 지정 — 위치 = 주피크 +{delta:g} eV, "
-                     f"정량 시 면적은 주피크 화학종에 합산됩니다 (Δ는 🔗에서 수정/해제 가능)")
+        self._status(t(
+            f"{p.label}: satellite set — position = parent +{delta:g} eV; its area is included "
+            "with the parent species for quantification (edit/release Δ with 🔗).",
+            f"{p.label}: satellite 지정 — 위치 = 주피크 +{delta:g} eV, "
+            f"정량 시 면적은 주피크 화학종에 합산됩니다 (Δ는 🔗에서 수정/해제 가능)",
+            f"{p.label}：已设为卫星峰 — 峰位 = 主峰 +{delta:g} eV；定量时面积计入主峰所属化学态"
+            "（点击 🔗 可编辑或解除 Δ 约束）。"))
 
     @staticmethod
     def _has_constraint(p: Peak) -> bool:
@@ -480,11 +565,13 @@ class PeakTable(QWidget):
     def _spec_tooltip(spec: ParamSpec) -> str:
         parts = []
         if spec.expr:
-            parts.append(f"관계식: {spec.expr}")
+            parts.append(t(f"Relation: {spec.expr}", f"관계식: {spec.expr}", f"关系式：{spec.expr}"))
         if not spec.vary and not spec.expr:
-            parts.append("고정됨")
+            parts.append(t("Fixed", "고정됨", "已固定"))
         if math.isfinite(spec.min) or math.isfinite(spec.max):
-            parts.append(f"범위 [{spec.min:.4g}, {spec.max:.4g}]")
+            parts.append(t(f"Range [{spec.min:.4g}, {spec.max:.4g}]",
+                           f"범위 [{spec.min:.4g}, {spec.max:.4g}]",
+                           f"范围 [{spec.min:.4g}, {spec.max:.4g}]"))
         return " · ".join(parts)
 
     def _set_item(self, row: int, col: int, text: str, editable: bool, tooltip: str = "") -> None:
@@ -513,7 +600,9 @@ class PeakTable(QWidget):
             if pinned != p.pinned:
                 p.pinned = pinned
                 name = p.label or f"Peak {row + 1}"
-                self._status(f"📌 {name}: {'고정됨 — fitting에서 제외됩니다' if pinned else '고정 해제'}")
+                self._status(f"📌 {name}: " + (
+                    t("pinned — excluded from fitting", "고정됨 — fitting에서 제외됩니다", "已固定 — 不参与拟合")
+                    if pinned else t("unpinned", "고정 해제", "已取消固定")))
                 self.modelChanged.emit()
             return
         text = item.text().replace("🔒", "").strip()
@@ -578,8 +667,13 @@ class PeakTable(QWidget):
         pair[0].center.min, pair[0].center.max = float(xw[0]), float(xw[-1])
         self.region.peaks.extend(pair)
         self.modelChanged.emit()
-        self._status(f"＋ {el} {orb} doublet 추가됨 — 간격 {info['spin_orbit_splitting_eV']} eV · "
-                     f"면적비 {info['doublet_area_ratio']} · FWHM 링크 고정. 핸들을 끌어 위치를 잡고 Fit 하세요.")
+        self._status(t(
+            f"＋ {el} {orb} doublet added — splitting {info['spin_orbit_splitting_eV']} eV · "
+            f"area ratio {info['doublet_area_ratio']} · FWHM linked. Drag the handle into position, then fit.",
+            f"＋ {el} {orb} doublet 추가됨 — 간격 {info['spin_orbit_splitting_eV']} eV · "
+            f"면적비 {info['doublet_area_ratio']} · FWHM 링크 고정. 핸들을 끌어 위치를 잡고 Fit 하세요.",
+            f"＋ 已添加 {el} {orb} 双峰 — 分裂能 {info['spin_orbit_splitting_eV']} eV · "
+            f"面积比 {info['doublet_area_ratio']} · FWHM 已关联。拖动手柄调整位置后再拟合。"))
 
     def _delete_peak(self) -> None:
         row = self.table.currentRow()
@@ -601,7 +695,9 @@ class PeakTable(QWidget):
         import math
         row = self.table.currentRow()
         if self.region is None or row < 0 or row >= len(self.region.peaks):
-            self._status("🔓 Free: 먼저 테이블에서 해제할 피크를 클릭해 선택하세요", 6000)
+            self._status(t("🔓 Free: select a peak in the table first.",
+                           "🔓 Free: 먼저 테이블에서 해제할 피크를 클릭해 선택하세요",
+                           "🔓 释放约束：请先在峰表中选择一个峰。"), 6000)
             return
         p = self.region.peaks[row]
         released = [PARAM_LABELS.get(n, n) for n, s in p.params().items() if s.expr]
@@ -621,10 +717,16 @@ class PeakTable(QWidget):
         self.modelChanged.emit()
         parts = []
         if released:
-            parts.append(f"관계식 해제: {', '.join(released)}")
+            parts.append(t(f"Released relations: {', '.join(released)}",
+                           f"관계식 해제: {', '.join(released)}",
+                           f"已解除关系式：{', '.join(released)}"))
         if unfixed:
-            parts.append(f"고정 해제: {', '.join(unfixed)}")
-        parts.append(f"범위 확장: center {p.center.value:.2f}±2.0 eV, FWHM 0.2–6.0")
+            parts.append(t(f"Unfixed: {', '.join(unfixed)}",
+                           f"고정 해제: {', '.join(unfixed)}",
+                           f"已取消固定：{', '.join(unfixed)}"))
+        parts.append(t(f"Expanded bounds: center {p.center.value:.2f}±2.0 eV, FWHM 0.2–6.0",
+                       f"범위 확장: center {p.center.value:.2f}±2.0 eV, FWHM 0.2–6.0",
+                       f"已扩展范围：中心 {p.center.value:.2f}±2.0 eV，FWHM 0.2–6.0"))
         self._status(f"🔓 {p.label or f'Peak {row + 1}'} — " + " · ".join(parts))
 
     def _open_constraints(self, row: int) -> None:

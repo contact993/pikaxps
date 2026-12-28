@@ -20,7 +20,10 @@ from ..core.spectrum import Region
 from .i18n import t
 from ..io import importer
 
-DELIM_OPTIONS = [("자동/공백 (whitespace)", None), ("Tab", "\t"), ("Comma ,", ","), ("Semicolon ;", ";")]
+DELIM_OPTIONS = [
+    (t("Auto / whitespace", "자동/공백 (whitespace)", "自动/空白字符"), None),
+    ("Tab", "\t"), ("Comma ,", ","), ("Semicolon ;", ";"),
+]
 
 
 class ImportWizard(QDialog):
@@ -65,7 +68,7 @@ class ImportWizard(QDialog):
                 except Exception:  # noqa: BLE001 - non-data sheet
                     self._sheet_cache[s] = None
                 ok = self._sheet_cache[s] is not None
-                item = QListWidgetItem(s if ok else f"{s}  (표 데이터 없음)")
+                item = QListWidgetItem(s if ok else f"{s}  ({t('no table data', '표 데이터 없음', '无表格数据')})")
                 item.setData(Qt.ItemDataRole.UserRole, s)
                 if ok:
                     item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
@@ -143,7 +146,10 @@ class ImportWizard(QDialog):
             self.raw_list.setFont(QFont("Menlo", 11))
             self.raw_list.setMinimumHeight(120)
             self.raw_list.setMaximumHeight(170)
-            self.raw_list.setToolTip("원본 파일 미리보기 — 데이터가 시작되는 줄을 클릭하세요")
+            self.raw_list.setToolTip(t(
+                "Raw file preview — click the row where data starts.",
+                "원본 파일 미리보기 — 데이터가 시작되는 줄을 클릭하세요",
+                "原始文件预览 — 点击数据起始行。"))
             for i, ln in enumerate(self.sniffed.lines[:120]):
                 QListWidgetItem(f"{i:>3} │ {ln[:160]}", self.raw_list)
             self.raw_list.itemClicked.connect(
@@ -175,7 +181,7 @@ class ImportWizard(QDialog):
         self.hv_combo = QComboBox()
         self.hv_combo.addItem("Al Kα 1486.6 eV", importer.AL_KALPHA)
         self.hv_combo.addItem("Mg Kα 1253.6 eV", importer.MG_KALPHA)
-        self.hv_combo.addItem("직접 입력…", None)
+        self.hv_combo.addItem(t("Enter manually…", "직접 입력…", "手动输入…"), None)
         self.hv_spin = QDoubleSpinBox()
         self.hv_spin.setRange(10.0, 20000.0)
         self.hv_spin.setValue(importer.AL_KALPHA)
@@ -246,8 +252,10 @@ class ImportWizard(QDialog):
         multi = n > 1
         self.name_edit.setEnabled(not multi)
         self.sheet_count_label.setText(
-            f"{n}개 시트 선택됨 — 각 region 이름은 시트명을 사용합니다" if multi
-            else ("시트를 체크하세요" if n == 0 else ""))
+            t(f"{n} sheets selected — each region will use its sheet name",
+              f"{n}개 시트 선택됨 — 각 region 이름은 시트명을 사용합니다",
+              f"已选择 {n} 个工作表 — 每个区域将使用工作表名称") if multi
+            else (t("Select a sheet", "시트를 체크하세요", "请选择工作表") if n == 0 else ""))
 
     def _reparse(self) -> None:
         try:
@@ -279,7 +287,7 @@ class ImportWizard(QDialog):
             self.df = None
             self.preview.setRowCount(1)
             self.preview.setColumnCount(1)
-            self.preview.setItem(0, 0, QTableWidgetItem(f"파싱 실패: {e}"))
+            self.preview.setItem(0, 0, QTableWidgetItem(t("Parse failed: ", "파싱 실패: ", "解析失败：") + str(e)))
             return
         self._fill_preview()
         self._fill_mapping()
@@ -308,7 +316,7 @@ class ImportWizard(QDialog):
 
     def _accept(self) -> None:
         if self.df is None or self.df.shape[1] < 2 or len(self.df) < 4:
-            self.preview.setToolTip("유효한 데이터가 없습니다")
+            self.preview.setToolTip(t("No valid data.", "유효한 데이터가 없습니다", "没有有效数据。"))
             return
         hv = self.hv_combo.currentData()
         mapping = importer.ColumnMapping(
@@ -333,7 +341,10 @@ class ImportWizard(QDialog):
                 name = s if len(sheets) > 1 else (self.name_edit.text().strip() or s)
                 regions.append(importer.to_region(df, m, name=name, source=str(self.path)))
             if not regions:
-                self.preview.setToolTip("선택된 시트에 유효한 데이터가 없습니다")
+                self.preview.setToolTip(t(
+                    "The selected sheet contains no valid data.",
+                    "선택된 시트에 유효한 데이터가 없습니다",
+                    "所选工作表中没有有效数据。"))
                 return
             self.result_regions = regions
             self.result_region = regions[0]
