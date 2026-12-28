@@ -2,6 +2,7 @@
 import numpy as np
 import pytest
 
+from xpsfit import i18n
 from xpsfit.core import backgrounds, fitting, lineshapes
 from xpsfit.core.spectrum import BackgroundSpec, Peak, Region
 
@@ -63,9 +64,10 @@ def test_fit_background_tougaard_hugs_data():
     assert diff.max() > 10000.0  # peaks clearly stand above the background
 
 
-def test_fit_background_messages_for_static_kinds():
+def test_fit_background_messages_for_static_kinds(monkeypatch):
     region = make_c1s_with_neighbor()
+    monkeypatch.setattr(i18n, "_LANG", "zh")
     region.background.kind = "SHIRLEY"
-    assert "끝점" in fitting.fit_background(region)
+    assert "端点数据确定" in fitting.fit_background(region)
     region.background.active = True
-    assert "동시 fit" in fitting.fit_background(region)
+    assert "联合拟合" in fitting.fit_background(region)

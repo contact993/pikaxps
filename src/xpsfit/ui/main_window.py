@@ -351,7 +351,7 @@ class MainWindow(QMainWindow):
             if abs(r.be_shift) > 1e-9:
                 text += f"  ({r.be_shift:+.2f} eV)"
             item = QListWidgetItem(text, self.region_list)
-            item.setToolTip(f"{r.name} — 적용된 시프트 {r.be_shift:+.2f} eV"
+            item.setToolTip(f"{r.name} — {t('applied shift', '적용된 시프트', '已应用偏移')} {r.be_shift:+.2f} eV"
                             if abs(r.be_shift) > 1e-9 else r.name)
         self.region_list.blockSignals(False)
         if select is not None and 0 <= select < len(self.session.regions):
@@ -380,7 +380,10 @@ class MainWindow(QMainWindow):
         region = self._region()
         if region is None:
             return
-        name, ok = QInputDialog.getText(self, "Rename region", "이름 (예: Ni 2p):", text=region.name)
+        name, ok = QInputDialog.getText(
+            self, t("Rename region", "Rename region", "重命名区域"),
+            t("Name (e.g. Ni 2p):", "이름 (예: Ni 2p):", "名称（例如 Ni 2p）："),
+            text=region.name)
         if ok and name.strip():
             region.name = name.strip()
             self._refresh_region_list(select=self._current)
@@ -448,7 +451,9 @@ class MainWindow(QMainWindow):
         region.background.hi = None
         self.plot.set_region(region)
         self.peak_table.refresh()
-        self.statusBar().showMessage("범위를 전체 데이터로 초기화했습니다", 4000)
+        self.statusBar().showMessage(t(
+            "Range reset to the full data.", "범위를 전체 데이터로 초기화했습니다",
+            "范围已重置为完整数据。"), 4000)
 
     def _fit_bg(self) -> None:
         region = self._region()
@@ -480,11 +485,15 @@ class MainWindow(QMainWindow):
     def _insert_peaks(self, peaks: list) -> None:
         region = self._region()
         if region is None:
-            QMessageBox.information(self, APP_NAME, "먼저 데이터를 import 하세요.")
+            QMessageBox.information(self, APP_NAME, t(
+                "Import data first.", "먼저 데이터를 import 하세요.", "请先导入数据。"))
             return
         region.peaks.extend(peaks)
         self._model_edited()
-        self.statusBar().showMessage(f"{len(peaks)}개 피크 삽입됨 (constraint 포함)", 4000)
+        self.statusBar().showMessage(t(
+            f"Inserted {len(peaks)} peaks (with constraints).",
+            f"{len(peaks)}개 피크 삽입됨 (constraint 포함)",
+            f"已插入 {len(peaks)} 个峰（含约束）。"), 4000)
 
     def _peak_dragged(self, index: int, center: float, height: float) -> None:
         region = self._region()
@@ -492,7 +501,10 @@ class MainWindow(QMainWindow):
             return
         p = region.peaks[index]
         if p.pinned:
-            self.statusBar().showMessage("📌 고정된 피크입니다 — 테이블에서 핀을 해제하면 움직일 수 있어요", 4000)
+            self.statusBar().showMessage(t(
+                "📌 This peak is pinned — unpin it in the table to move it.",
+                "📌 고정된 피크입니다 — 테이블에서 핀을 해제하면 움직일 수 있어요",
+                "📌 此峰已固定 — 在表格中取消固定后即可移动。"), 4000)
             return
         if p.center.expr is None and p.center.vary:
             i1, i2 = region.crop_indices()
@@ -508,7 +520,10 @@ class MainWindow(QMainWindow):
     def _fit_region(self) -> None:
         region = self._region()
         if region is None or not region.peaks:
-            self.statusBar().showMessage("피크가 없습니다 — Reference DB에서 삽입하거나 Add peak", 4000)
+            self.statusBar().showMessage(t(
+                "No peaks — insert one from the Reference DB or use Add peak.",
+                "피크가 없습니다 — Reference DB에서 삽입하거나 Add peak",
+                "尚无峰 — 请从参考数据库插入，或点击“添加峰”。"), 4000)
             return
         self.setCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -524,7 +539,10 @@ class MainWindow(QMainWindow):
         region = self._region()
         row = self.peak_table.table.currentRow()
         if region is None or row < 0 or row >= len(region.peaks):
-            self.statusBar().showMessage("피크 테이블에서 최적화할 피크를 선택하세요", 4000)
+            self.statusBar().showMessage(t(
+                "Select a peak to optimize in the peak table.",
+                "피크 테이블에서 최적화할 피크를 선택하세요",
+                "请在峰表中选择要优化的峰。"), 4000)
             return
         res, rounds = fitting.fit_until_converged(region, only_peak=row, max_rounds=4)
         self._model_edited()
@@ -535,7 +553,10 @@ class MainWindow(QMainWindow):
         from ..core import audit as audit_mod
         region = self._region()
         if region is None or not region.peaks:
-            self.statusBar().showMessage("진단하려면 먼저 피크 모델을 만들고 fitting하세요", 6000)
+            self.statusBar().showMessage(t(
+                "Build and fit a peak model before running the audit.",
+                "진단하려면 먼저 피크 모델을 만들고 fitting하세요",
+                "请先建立并拟合峰模型，再运行审核。"), 6000)
             return
         self.setCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -544,10 +565,14 @@ class MainWindow(QMainWindow):
             self.unsetCursor()
         d = report.diagnosis
         if d is not None and d.suspect_be is not None:
-            self.plot.show_guides([(d.suspect_be, "진단: 미설명 구조")])
+            self.plot.show_guides([(d.suspect_be, t(
+                "Audit: unexplained structure", "진단: 미설명 구조", "审核：未解释结构"))])
         self._show_audit_dialog(region.name, report)
         bad, warn, ok = report.counts()
-        self.statusBar().showMessage(f"진단 완료 — 문제 {bad} · 확인 필요 {warn} · 통과 {ok}", 9000)
+        self.statusBar().showMessage(t(
+            f"Audit complete — {bad} issues · {warn} warnings · {ok} passed",
+            f"진단 완료 — 문제 {bad} · 확인 필요 {warn} · 통과 {ok}",
+            f"审核完成 — {bad} 项问题 · {warn} 项需确认 · {ok} 项通过"), 9000)
 
     def _show_audit_dialog(self, region_name: str, report) -> None:
         from PySide6.QtWidgets import QDialogButtonBox, QTextBrowser, QVBoxLayout
@@ -564,16 +589,18 @@ class MainWindow(QMainWindow):
                 f"<td style='color:#5b6b7e; padding:4px 10px 4px 0; white-space:nowrap;'>[{f.topic}]</td>"
                 f"<td style='padding:4px 0;'>{f.message}</td></tr>")
         html = (
-            f"<h3 style='margin:0 0 4px 0;'>Fitting 진단 — {region_name}</h3>"
+            f"<h3 style='margin:0 0 4px 0;'>{t('Fit audit', 'Fitting 진단', '拟合审核')} — {region_name}</h3>"
             f"<p style='color:#5b6b7e; margin:0 0 10px 0;'>"
-            f"<b style='color:{colors['bad']}'>문제 {bad}</b> · "
-            f"<b style='color:{colors['warn']}'>확인 필요 {warn}</b> · "
-            f"<b style='color:{colors['ok']}'>통과 {ok}</b></p>"
+            f"<b style='color:{colors['bad']}'>{t('Issues', '문제', '问题')} {bad}</b> · "
+            f"<b style='color:{colors['warn']}'>{t('Review', '확인 필요', '需确认')} {warn}</b> · "
+            f"<b style='color:{colors['ok']}'>{t('Passed', '통과', '通过')} {ok}</b></p>"
             f"<table style='border-collapse:collapse;'>{''.join(rows)}</table>"
-            f"<p style='color:#5b6b7e; font-size:12px; margin-top:12px;'>기준: Biesinger "
-            f"<i>Appl. Surf. Sci.</i> 257 (2011), Baer <i>JVST A</i> 37 (2019) 보고 권고 + BIC 모델 선택</p>")
+            f"<p style='color:#5b6b7e; font-size:12px; margin-top:12px;'>"
+            f"{t('Criteria', '기준', '依据')}: Biesinger "
+            f"<i>Appl. Surf. Sci.</i> 257 (2011), Baer <i>JVST A</i> 37 (2019) "
+            f"{t('reporting guidelines + BIC model selection', '보고 권고 + BIC 모델 선택', '报告建议与 BIC 模型选择')}</p>")
         dlg = QDialog(self)
-        dlg.setWindowTitle(f"진단 — {region_name}")
+        dlg.setWindowTitle(f"{t('Fit audit', '진단', '拟合审核')} — {region_name}")
         dlg.resize(720, 480)
         lay = QVBoxLayout(dlg)
         browser = QTextBrowser()
@@ -597,7 +624,8 @@ class MainWindow(QMainWindow):
         finally:
             self.unsetCursor()
         self._model_edited()
-        self.statusBar().showMessage(f"{n}개 region 최적화 완료", 6000)
+        self.statusBar().showMessage(t(
+            f"Optimized {n} regions.", f"{n}개 region 최적화 완료", f"已优化 {n} 个区域。"), 6000)
 
     # ---------- file actions ----------
 
@@ -612,7 +640,9 @@ class MainWindow(QMainWindow):
             try:
                 regions = load_vamas(path)
             except Exception as e:  # noqa: BLE001
-                QMessageBox.warning(self, APP_NAME, f"VAMAS 읽기 실패: {e}")
+                QMessageBox.warning(self, APP_NAME, t(
+                    f"Could not read VAMAS file: {e}", f"VAMAS 읽기 실패: {e}",
+                    f"无法读取 VAMAS 文件：{e}"))
                 return
             self.session.regions.extend(regions)
             self._refresh_region_list(select=len(self.session.regions) - 1)
@@ -623,7 +653,9 @@ class MainWindow(QMainWindow):
             self._refresh_region_list(select=len(self.session.regions) - len(wizard.result_regions))
             if len(wizard.result_regions) > 1:
                 self.statusBar().showMessage(
-                    f"{len(wizard.result_regions)}개 시트를 region으로 가져왔습니다", 6000)
+                    t(f"Imported {len(wizard.result_regions)} sheets as regions.",
+                      f"{len(wizard.result_regions)}개 시트를 region으로 가져왔습니다",
+                      f"已将 {len(wizard.result_regions)} 个工作表导入为区域。"), 6000)
 
     def paste_data(self) -> None:
         """New region from clipboard table data (e.g. two columns copied in Excel)."""
@@ -640,10 +672,12 @@ class MainWindow(QMainWindow):
         try:
             self.session = Session.load(path)
         except Exception as e:  # noqa: BLE001
-            QMessageBox.warning(self, APP_NAME, f"프로젝트 열기 실패: {e}")
+            QMessageBox.warning(self, APP_NAME, t(
+                f"Could not open project: {e}", f"프로젝트 열기 실패: {e}",
+                f"无法打开项目：{e}"))
             return
         self._refresh_region_list()
-        self.statusBar().showMessage(f"열림: {path}", 5000)
+        self.statusBar().showMessage(t(f"Opened: {path}", f"열림: {path}", f"已打开：{path}"), 5000)
 
     def save_project(self, force_dialog: bool = False) -> None:
         path = self.session.path
@@ -654,7 +688,7 @@ class MainWindow(QMainWindow):
                 return
             path = p
         saved = self.session.save(path)
-        self.statusBar().showMessage(f"저장됨: {saved}", 5000)
+        self.statusBar().showMessage(t(f"Saved: {saved}", f"저장됨: {saved}", f"已保存：{saved}"), 5000)
 
     def export_params(self) -> None:
         region = self._region()
@@ -691,7 +725,7 @@ class MainWindow(QMainWindow):
             "PNG (*.png);;SVG (*.svg);;PDF (*.pdf)")
         if path:
             export.save_figure(region, path)
-            self.statusBar().showMessage(f"Figure 저장됨: {path}", 5000)
+            self.statusBar().showMessage(t(f"Figure saved: {path}", f"Figure 저장됨: {path}", f"图像已保存：{path}"), 5000)
 
     # ---------- tools ----------
 
@@ -704,12 +738,16 @@ class MainWindow(QMainWindow):
                     best = p
         if best is None:
             self.statusBar().showMessage(
-                "fitting된 C 1s 피크가 없습니다 — C 1s region을 먼저 피크분리하세요", 7000)
+                t("No fitted C 1s peak — fit the C 1s region first.",
+                  "fitting된 C 1s 피크가 없습니다 — C 1s region을 먼저 피크분리하세요",
+                  "没有已拟合的 C 1s 峰 — 请先拟合 C 1s 区域。"), 7000)
             return
         delta = 284.8 - best.center.value
         self.shift_spin.setValue(delta)
         self.statusBar().showMessage(
-            f"C-C {best.center.value:.2f} eV 기준 → {delta:+.2f} eV 계산됨. 'Shift 적용'을 누르세요", 9000)
+            t(f"C–C at {best.center.value:.2f} eV → calculated shift {delta:+.2f} eV. Click Apply shift.",
+              f"C-C {best.center.value:.2f} eV 기준 → {delta:+.2f} eV 계산됨. 'Shift 적용'을 누르세요",
+              f"C–C 位于 {best.center.value:.2f} eV → 已计算偏移 {delta:+.2f} eV。请点击“应用偏移”。"), 9000)
         self.help_panel.show_context("charge")
 
     def _apply_shift(self) -> None:
@@ -725,13 +763,18 @@ class MainWindow(QMainWindow):
             r.shift_be(delta)
         current = self._current
         self._refresh_region_list(select=current)
-        self.statusBar().showMessage(f"{len(targets)}개 region에 {delta:+.2f} eV 적용됨", 7000)
+        self.statusBar().showMessage(t(
+            f"Applied {delta:+.2f} eV to {len(targets)} regions.",
+            f"{len(targets)}개 region에 {delta:+.2f} eV 적용됨",
+            f"已对 {len(targets)} 个区域应用 {delta:+.2f} eV 偏移。"), 7000)
 
     def batch_fit(self) -> None:
         region = self._region()
         if region is None or not region.peaks:
-            QMessageBox.information(self, APP_NAME,
-                                    "현재 region에 fitting 모델이 있어야 합니다 (템플릿으로 사용).")
+            QMessageBox.information(self, APP_NAME, t(
+                "The current region needs a fitted model to use as the template.",
+                "현재 region에 fitting 모델이 있어야 합니다 (템플릿으로 사용).",
+                "当前区域必须有拟合模型，才能将其用作模板。"))
             return
         BatchFitDialog(region, self).exec()
 

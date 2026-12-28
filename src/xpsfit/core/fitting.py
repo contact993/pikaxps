@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from lmfit import Parameters, minimize
 
+from ..i18n import t
 from . import backgrounds, lineshapes
 from .spectrum import Peak, Region
 
@@ -129,7 +130,10 @@ def fit_region(
     _clamp_centers_to_window(params, region.peaks, float(xw[0]), float(xw[-1]))
     if not any(p.vary for p in params.values()):
         res = eval_model(region)
-        res.message = "최적화할 자유 파라미터가 없습니다 (전부 고정/📌) — 핀을 풀고 fitting하세요"
+        res.message = t(
+            "There are no free parameters to optimize (all are fixed/📌) — unpin peaks before fitting.",
+            "최적화할 자유 파라미터가 없습니다 (전부 고정/📌) — 핀을 풀고 fitting하세요",
+            "没有可优化的自由参数（均已固定/📌）— 请先取消固定再拟合。")
         return res
 
     def residual(p: Parameters) -> np.ndarray:
@@ -195,8 +199,8 @@ def fit_background(region: Region) -> str:
     TOUGAARD: choose B so the background hugs the data from below across the
     whole window (5th percentile of pointwise ratios — robust to noise).
     SHIRLEY/LINEAR are fully determined by the window endpoints, so there is
-    nothing to optimize — adjust the green lines instead (or enable
-    'BG 동시 fit' to co-fit an active Shirley with the peaks later).
+    nothing to optimize — adjust the green lines instead (or enable active
+    Shirley co-fitting with the peaks later).
     """
     bgs = region.background
     i1, i2 = region.crop_indices()
@@ -206,17 +210,28 @@ def fit_background(region: Region) -> str:
         yw = region.y[i1: i2 + 1]
         mask = raw > raw.max() * 1e-3 if raw.max() > 0 else np.zeros_like(raw, bool)
         if not mask.any():
-            return "Tougaard: 창 안에 적분할 신호가 없습니다 — 범위를 확인하세요"
+            return t("Tougaard: no signal to integrate in the window — check the range.",
+                     "Tougaard: 창 안에 적분할 신호가 없습니다 — 범위를 확인하세요",
+                     "Tougaard：窗口内没有可积分的信号 — 请检查范围。")
         ratios = (yw[mask] - y_lo) / raw[mask]
         b = float(max(0.0, np.percentile(ratios, 5.0)))
         bgs.tougaard_b = round(b, 2)
-        return f"Tougaard B = {b:.1f}로 맞춤 (데이터 아래에 닿도록) — B 스핀박스로 미세조정 가능"
+        return t(f"Tougaard B set to {b:.1f} to meet the data from below — fine-tune with the B spin box.",
+                 f"Tougaard B = {b:.1f}로 맞춤 (데이터 아래에 닿도록) — B 스핀박스로 미세조정 가능",
+                 f"Tougaard B 已设为 {b:.1f}，使背景从下方贴合数据 — 可通过 B 数值框微调。")
     if bgs.kind == "SHIRLEY" and bgs.active:
-        return "BG 동시 fit이 켜져 있습니다 — Fit Region 때 피크와 함께 최적화됩니다"
+        return t("Background co-fitting is enabled — it will be optimized with peaks during Fit Region.",
+                 "BG 동시 fit이 켜져 있습니다 — Fit Region 때 피크와 함께 최적화됩니다",
+                 "已启用背景联合拟合 — 点击“拟合区域”时将与峰一起优化。")
     if bgs.kind in ("SHIRLEY", "SHIRLEY_LINEAR", "LINEAR"):
-        return ("이 백그라운드는 끝점 데이터로 자동 결정됩니다 — 초록 세로선을 조절하세요. "
-                "(Shirley를 피크와 함께 fitting하려면 'BG 동시 fit' 체크)")
-    return "NONE 백그라운드는 fitting할 것이 없습니다"
+        return t("This background is determined by the endpoint data — adjust the green lines. "
+                 "(To co-fit Shirley with peaks, enable 'Co-fit BG'.)",
+                 "이 백그라운드는 끝점 데이터로 자동 결정됩니다 — 초록 세로선을 조절하세요. "
+                 "(Shirley를 피크와 함께 fitting하려면 'BG 동시 fit' 체크)",
+                 "此背景由端点数据确定 — 请调整绿色竖线。"
+                 "（若要将 Shirley 与峰一起拟合，请启用“同时拟合背景”。）")
+    return t("There is no background to fit for NONE.", "NONE 백그라운드는 fitting할 것이 없습니다",
+             "NONE 背景无需拟合。")
 
 
 def fit_until_converged(
